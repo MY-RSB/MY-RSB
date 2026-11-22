@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="de">
+<head><meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WG VBWL | BPE 3 | 2</title>
+<style>
+  :root {
+    --text: #1d1d1f;
+    --hintergrund: #ffffff;
+    --akzent: #1f4e79;
+    --richtig: #1e6b34;
+    --richtig-bg: #e6f4ea;
+    --falsch: #9b1c1c;
+    --falsch-bg: #fbeaea;
+    --rahmen: #c9d3dd;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    font-size: 17px;
+    line-height: 1.6;
+    color: var(--text);
+    background: #f4f6f9;
+  }
+  main {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 24px 16px 48px;
+  }
+  h1 {
+    font-size: 1.6rem;
+    color: var(--akzent);
+    margin: 0 0 16px;
+  }
+  h2 {
+    font-size: 1.25rem;
+    color: var(--akzent);
+    margin: 0 0 12px;
+  }
+  h3 {
+    font-size: 1.1rem;
+    margin: 0 0 12px;
+  }
+  section {
+    background: var(--hintergrund);
+    border: 1px solid var(--rahmen);
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+  .hinweis {
+    font-size: 0.95rem;
+    color: #3a4a5a;
+  }
+  .fortschritt {
+    font-size: 0.9rem;
+    color: #3a4a5a;
+    margin: 0 0 8px;
+  }
+  fieldset {
+    border: 0;
+    margin: 0 0 16px;
+    padding: 0;
+  }
+  legend {
+    font-weight: 600;
+    margin-bottom: 8px;
+    padding: 0;
+  }
+  .option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 8px 12px;
+    margin-bottom: 8px;
+    border: 1px solid var(--rahmen);
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .option:hover { background: #f0f5fa; }
+  .option input { width: 20px; height: 20px; margin: 0; flex-shrink: 0; }
+  button {
+    font: inherit;
+    min-height: 44px;
+    padding: 8px 18px;
+    border-radius: 8px;
+    border: 1px solid var(--akzent);
+    background: var(--akzent);
+    color: #ffffff;
+    cursor: pointer;
+    margin-top: 4px;
+  }
+  button:disabled {
+    background: #9fb3c8;
+    border-color: #9fb3c8;
+    cursor: not-allowed;
+  }
+  button.sekundaer {
+    background: #ffffff;
+    color: var(--akzent);
+  }
+  button:focus-visible,
+  .option:focus-within {
+    outline: 3px solid #f2a900;
+    outline-offset: 2px;
+  }
+  .rueckmeldung {
+    margin: 16px 0 8px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    border-left: 6px solid;
+  }
+  .rueckmeldung.richtig {
+    color: var(--richtig);
+    background: var(--richtig-bg);
+    border-color: var(--richtig);
+  }
+  .rueckmeldung.falsch {
+    color: var(--falsch);
+    background: var(--falsch-bg);
+    border-color: var(--falsch);
+  }
+  .ergebnis {
+    font-size: 1.05rem;
+    padding: 14px;
+    border-radius: 8px;
+    background: #eef3f8;
+  }
+  .verborgen { display: none; }
+  @media (max-width: 480px) {
+    body { font-size: 16px; }
+    section { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>WG VBWL | BPE 3 | 2</h1>
+  <p class="hinweis">Auf dieser Seite bearbeiten Sie die interaktiven Aufgaben 2.4 und 2.6. Die übrigen Aufgaben finden Sie in Ihrer Schülerfassung.</p>
+
+  <section aria-labelledby="situation-titel">
+    <h2 id="situation-titel">Ausgangssituation: Kaufvertrag am Beispiel Verbrauchsgüterkauf</h2>
+    <p>Frau Lena Berger richtet sich in Rastatt eine neue Wohnung ein. Im Fachmarkt der Kurz Haushaltstechnik GmbH entscheidet sie sich für eine Waschmaschine zum Preis von 649,00 EUR. Die Maschine kauft sie für ihren privaten Haushalt. Die Verkäuferin vereinbart mit ihr einen Liefertermin in der folgenden Woche, die Bezahlung soll per Überweisung erfolgen.</p>
+    <p>Die Kurz Haushaltstechnik GmbH verkauft Haushaltsgeräte im Rahmen ihrer gewerblichen Tätigkeit. Der Vertrag enthält Angaben zu Gerät, Preis, Liefertermin und Zahlungsweise. Zum Ort, an dem die Maschine übergeben wird, enthält der Vertrag keine Regelung.</p>
+  </section>
+
+  <section id="aufgabe-2-4" aria-labelledby="titel-2-4">
+    <h2 id="titel-2-4">Aufgabe 2.4</h2>
+    <p>Ordnen Sie die Pflichten aus dem Kaufvertrag über die Waschmaschine der Partei zu, die sie erfüllen muss.</p>
+    <div class="selbstpruefer" data-aufgabe="0"></div>
+  </section>
+
+  <section id="aufgabe-2-6" aria-labelledby="titel-2-6">
+    <h2 id="titel-2-6">Aufgabe 2.6</h2>
+    <p>Entscheiden Sie in vier Fällen, ob ein Verbrauchsgüterkauf vorliegt.</p>
+    <div class="selbstpruefer" data-aufgabe="1"></div>
+  </section>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  var AUFGABEN = [
+    {
+      nummer: "2.4",
+      abschluss: {
+        gut: "Sie haben die Pflichten im Kaufvertrag sicher zugeordnet.",
+        mittel: "Lesen Sie die Erklärungen zu den falsch beantworteten Fragen noch einmal und starten Sie die Aufgabe neu."
+      },
+      fragen: [
+        {
+          frage: "Wer muss die Waschmaschine an Frau Berger übergeben?",
+          optionen: ["Verkäufer", "Käufer"],
+          loesung: 0,
+          richtig: "Richtig. Die Übergabe schuldet der Verkäufer. Er muss dem Käufer die Sache übergeben (§ 433 Abs. 1 Satz 1 BGB).",
+          falsch: "Falsch. Die Übergabe ist Pflicht des Verkäufers (§ 433 Abs. 1 Satz 1 BGB). Der Käufer schuldet dagegen die Abnahme."
+        },
+        {
+          frage: "Wer muss den Kaufpreis von 649,00 EUR zahlen?",
+          optionen: ["Verkäufer", "Käufer"],
+          loesung: 1,
+          richtig: "Richtig. Die Zahlung des vereinbarten Kaufpreises ist Pflicht des Käufers (§ 433 Abs. 2 BGB).",
+          falsch: "Falsch. Der Verkäufer erhält den Kaufpreis. Zahlen muss ihn der Käufer (§ 433 Abs. 2 BGB)."
+        },
+        {
+          frage: "Wer muss das Eigentum an der Waschmaschine verschaffen?",
+          optionen: ["Verkäufer", "Käufer"],
+          loesung: 0,
+          richtig: "Richtig. Der Verkäufer muss dem Käufer das Eigentum an der Sache verschaffen (§ 433 Abs. 1 Satz 1 BGB).",
+          falsch: "Falsch. Das Verschaffen des Eigentums ist Pflicht des Verkäufers (§ 433 Abs. 1 Satz 1 BGB). Der Käufer erwirbt das Eigentum, er muss es aber nicht verschaffen."
+        },
+        {
+          frage: "Wer muss die gelieferte Waschmaschine abnehmen?",
+          optionen: ["Verkäufer", "Käufer"],
+          loesung: 1,
+          richtig: "Richtig. Die Abnahme ist Pflicht des Käufers (§ 433 Abs. 2 BGB). Er nimmt die gelieferte Sache an.",
+          falsch: "Falsch. Die Abnahme ist Pflicht des Käufers (§ 433 Abs. 2 BGB). Der Verkäufer übergibt die Ware und muss sie nicht selbst abnehmen."
+        }
+      ]
+    },
+    {
+      nummer: "2.6",
+      abschluss: {
+        gut: "Sie erkennen die Merkmale des Verbrauchsgüterkaufs in allen vier Fällen.",
+        mittel: "Lesen Sie die Begründungen zu den falsch beantworteten Fällen noch einmal und starten Sie die Aufgabe neu."
+      },
+      fragen: [
+        {
+          frage: "Fall 1: Eine Privatperson kauft im Fachmarkt einen Staubsauger für den eigenen Haushalt. Liegt ein Verbrauchsgüterkauf vor?",
+          optionen: ["Ja", "Nein"],
+          loesung: 0,
+          richtig: "Richtig. Der Fachmarkt handelt als Unternehmer, die Privatperson handelt als Verbraucherin, und der Staubsauger ist eine bewegliche Sache (§ 474 Abs. 1 BGB).",
+          falsch: "Falsch. Alle Merkmale sind erfüllt: Ein Unternehmer verkauft einer Verbraucherin eine bewegliche Sache (§ 474 Abs. 1 BGB)."
+        },
+        {
+          frage: "Fall 2: Eine Privatperson verkauft ihrer Nachbarin ein Grundstück. Liegt ein Verbrauchsgüterkauf vor?",
+          optionen: ["Ja", "Nein"],
+          loesung: 1,
+          richtig: "Richtig. Ein Grundstück ist keine bewegliche Sache, und es ist kein Unternehmer beteiligt. Deshalb liegt kein Verbrauchsgüterkauf vor.",
+          falsch: "Falsch. Ein Grundstück ist eine unbewegliche Sache. Außerdem setzt ein Verbrauchsgüterkauf einen Unternehmer als Verkäufer voraus (§ 474 Abs. 1 BGB)."
+        },
+        {
+          frage: "Fall 3: Ein Fahrradhändler verkauft einer Studentin ein gebrauchtes Fahrrad für ihren privaten Gebrauch. Liegt ein Verbrauchsgüterkauf vor?",
+          optionen: ["Ja", "Nein"],
+          loesung: 0,
+          richtig: "Richtig. Der Händler ist Unternehmer, die Studentin handelt privat, und das Fahrrad ist eine bewegliche Sache. Dass es gebraucht ist, ändert daran nichts.",
+          falsch: "Falsch. Auch gebrauchte bewegliche Sachen können Gegenstand eines Verbrauchsgüterkaufs sein, wenn ein Unternehmer an einen Verbraucher verkauft."
+        },
+        {
+          frage: "Fall 4: Eine Bäckerei kauft für ihren Betrieb einen Lieferwagen beim Autohaus. Liegt ein Verbrauchsgüterkauf vor?",
+          optionen: ["Ja", "Nein"],
+          loesung: 1,
+          richtig: "Richtig. Die Bäckerei handelt gewerblich und ist deshalb keine Verbraucherin (§ 14 Abs. 1 BGB). Der Kauf ist kein Verbrauchsgüterkauf.",
+          falsch: "Falsch. Der Käufer muss nach § 474 Abs. 1 BGB ein Verbraucher sein. Die Bäckerei kauft den Wagen für ihren Betrieb und handelt damit gewerblich (§ 14 BGB)."
+        }
+      ]
+    }
+  ];
+
+  function el(tag, attribute, text) {
+    var node = document.createElement(tag);
+    if (attribute) {
+      Object.keys(attribute).forEach(function (key) {
+        node.setAttribute(key, attribute[key]);
+      });
+    }
+    if (text !== undefined && text !== null) {
+      node.textContent = text;
+    }
+    return node;
+  }
+
+  function starteSelbstpruefer(container, aufgabe) {
+    var index = 0;
+    var richtigeAntworten = 0;
+    var gewaehlt = null;
+
+    function zeigeFrage(fokussieren) {
+      var frage = aufgabe.fragen[index];
+      var fortschritt = el("p", { "class": "fortschritt" }, "Frage " + (index + 1) + " von " + aufgabe.fragen.length);
+      var titel = el("h3", { "tabindex": "-1" }, frage.frage);
+      var fieldset = el("fieldset");
+      var legende = el("legend", null, "Ihre Antwort");
+      fieldset.appendChild(legende);
+
+      var name = "frage-" + aufgabe.nummer.replace(".", "-") + "-" + index;
+      gewaehlt = null;
+
+      frage.optionen.forEach(function (text, optionIndex) {
+        var id = name + "-" + optionIndex;
+        var label = el("label", { "class": "option", "for": id });
+        var radio = el("input", { "type": "radio", "name": name, "id": id, "value": String(optionIndex) });
+        radio.addEventListener("change", function () {
+          gewaehlt = optionIndex;
+          pruefen.disabled = false;
+        });
+        label.appendChild(radio);
+        label.appendChild(document.createTextNode(text));
+        fieldset.appendChild(label);
+      });
+
+      var pruefen = el("button", { "type": "button" }, "Antwort prüfen");
+      pruefen.disabled = true;
+
+      var rueckmeldung = el("div", { "class": "rueckmeldung verborgen", "aria-live": "polite", "role": "status" });
+
+      var weiter = el("button", { "type": "button", "class": "verborgen" },
+        index + 1 < aufgabe.fragen.length ? "Weiter" : "Ergebnis anzeigen");
+
+      pruefen.addEventListener("click", function () {
+        if (gewaehlt === null) {
+          return;
+        }
+        var istRichtig = gewaehlt === frage.loesung;
+        if (istRichtig) {
+          richtigeAntworten += 1;
+        }
+        rueckmeldung.className = "rueckmeldung " + (istRichtig ? "richtig" : "falsch");
+        rueckmeldung.textContent = istRichtig ? frage.richtig : frage.falsch;
+        fieldset.querySelectorAll("input").forEach(function (input) {
+          input.disabled = true;
+        });
+        pruefen.disabled = true;
+        pruefen.classList.add("verborgen");
+        weiter.classList.remove("verborgen");
+        weiter.focus();
+      });
+
+      weiter.addEventListener("click", function () {
+        index += 1;
+        if (index < aufgabe.fragen.length) {
+          zeigeFrage(true);
+        } else {
+          zeigeErgebnis();
+        }
+      });
+
+      container.innerHTML = "";
+      container.appendChild(fortschritt);
+      container.appendChild(titel);
+      container.appendChild(fieldset);
+      container.appendChild(pruefen);
+      container.appendChild(rueckmeldung);
+      container.appendChild(weiter);
+      if (fokussieren) {
+        titel.focus();
+      }
+    }
+
+    function zeigeErgebnis() {
+      var gesamt = aufgabe.fragen.length;
+      var ergebnis = el("div", { "class": "ergebnis", "role": "status" });
+      ergebnis.appendChild(el("h3", { "tabindex": "-1" }, "Ihr Ergebnis"));
+      ergebnis.appendChild(el("p", null, "Sie haben " + richtigeAntworten + " von " + gesamt + " Fragen richtig beantwortet."));
+      ergebnis.appendChild(el("p", null, richtigeAntworten === gesamt ? aufgabe.abschluss.gut : aufgabe.abschluss.mittel));
+
+      var neustart = el("button", { "type": "button", "class": "sekundaer" }, "Aufgabe neu starten");
+      neustart.addEventListener("click", function () {
+        index = 0;
+        richtigeAntworten = 0;
+        zeigeFrage(true);
+      });
+
+      container.innerHTML = "";
+      container.appendChild(ergebnis);
+      container.appendChild(neustart);
+      ergebnis.querySelector("h3").focus();
+    }
+
+    zeigeFrage(false);
+  }
+
+  document.querySelectorAll(".selbstpruefer").forEach(function (container) {
+    var aufgabe = AUFGABEN[Number(container.getAttribute("data-aufgabe"))];
+    if (aufgabe) {
+      starteSelbstpruefer(container, aufgabe);
+    }
+  });
+})();
+</script>
+</body>
+</html>
