@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="de">
+<head><meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bank BFK | LF 8 | 14. Beurteilung von Aktienanlagen</title>
+<style>
+  body { font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif; line-height: 1.5; margin: 0; background: #f5f6f8; color: #1d2733; }
+  main { max-width: 52rem; margin: 0 auto; padding: 1rem; }
+  h1 { font-size: 1.5rem; }
+  h2 { font-size: 1.25rem; margin-top: 0; }
+  section { background: #fff; border-radius: 8px; padding: 1rem 1.25rem; margin: 1.5rem 0; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+  .hint { color: #4a5868; font-size: 0.95rem; }
+  .field { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0.6rem 0; }
+  .field label { min-width: 16rem; }
+  input[type="text"] { font: inherit; padding: 0.35rem 0.5rem; width: 8rem; border: 1px solid #9aa6b2; border-radius: 4px; }
+  button { font: inherit; padding: 0.45rem 0.9rem; border: 0; border-radius: 6px; background: #1f5fa8; color: #fff; cursor: pointer; margin-right: 0.4rem; margin-top: 0.4rem; }
+  button.sec { background: #e3e8ee; color: #1d2733; }
+  button:focus-visible, input:focus-visible, label:focus-within { outline: 3px solid #f2a900; outline-offset: 2px; }
+  .choice { display: block; padding: 0.45rem 0.5rem; margin: 0.3rem 0; border: 1px solid #d5dce4; border-radius: 6px; }
+  .fb { margin: 0.4rem 0 0.8rem 0.5rem; padding: 0.4rem 0.6rem; border-left: 4px solid transparent; font-size: 0.95rem; }
+  .fb:empty { display: none; }
+  .fb.ok { border-color: #2e7d32; background: #eef7ee; }
+  .fb.bad { border-color: #b3261e; background: #fbeeee; }
+  .fb.open { border-color: #8a6d00; background: #fdf8e6; }
+  .score { font-weight: 600; min-height: 1.5rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Bank BFK | LF 8 | 14. Beurteilung von Aktienanlagen</h1>
+  <p class="hint">Diese Seite gehört zu den Aufgaben 2.1 und 2.2. Die Aufgabenstellung und die Anlage 2 stehen in Ihrer Arbeitsfassung.</p>
+
+  <section id="aufgabe-2-1" aria-labelledby="h21">
+    <h2 id="h21">Aufgabe 2.1: KGV und Dividendenrendite der NordNetz AG</h2>
+    <p>Kurs je Aktie: 60,00 EUR, erwarteter Gewinn je Aktie: 4,00 EUR, erwartete Bruttodividende je Aktie: 2,40 EUR.</p>
+    <div class="field">
+      <label for="kgv21">KGV (Zahl mit einer Nachkommastelle, zum Beispiel 12,5)</label>
+      <input type="text" id="kgv21" inputmode="decimal" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="rend21">Dividendenrendite in % (zum Beispiel 3,50)</label>
+      <input type="text" id="rend21" inputmode="decimal" autocomplete="off">
+    </div>
+    <button type="button" id="pruef21">Eingaben prüfen</button>
+    <button type="button" class="sec" id="reset21">Zurücksetzen</button>
+    <div class="fb" id="fb21a" role="status" aria-live="polite"></div>
+    <div class="fb" id="fb21b" role="status" aria-live="polite"></div>
+    <p class="score" id="score21" role="status" aria-live="polite"></p>
+  </section>
+
+  <section id="aufgabe-2-2" aria-labelledby="h22">
+    <h2 id="h22">Aufgabe 2.2: Die Aussage von Maxim Fischer beurteilen</h2>
+    <p>Maxim Fischer sagt: „Ich kaufe einfach die Aktie mit dem niedrigsten KGV, dann kann nichts schiefgehen.“</p>
+    <p><strong>Schritt 1:</strong> Welche Antwort gibt Annika Schneider?</p>
+    <div id="antworten"></div>
+    <button type="button" id="pruef22">Antwort prüfen</button>
+    <button type="button" class="sec" id="reset22">Zurücksetzen</button>
+    <div class="fb" id="fb22" role="status" aria-live="polite"></div>
+
+    <p><strong>Schritt 2:</strong> Welche Angaben muss Annika Schneider vor einer Empfehlung einholen? Wählen Sie alle passenden Angaben aus.</p>
+    <div id="angaben"></div>
+    <button type="button" id="pruef22b">Auswahl prüfen</button>
+    <button type="button" class="sec" id="reset22b">Zurücksetzen</button>
+    <p class="score" id="score22" role="status" aria-live="polite"></p>
+  </section>
+</main>
+
+<script>
+(function () {
+  var KGV_RICHTIG = 15.0, REND_RICHTIG = 4.00;
+
+  function zahl(text) {
+    var t = String(text || "").trim().replace(/\s/g, "").replace("%", "").replace(",", ".");
+    if (t === "" || isNaN(Number(t))) return null;
+    return Number(t);
+  }
+  function setFb(id, klasse, text) {
+    var el = document.getElementById(id);
+    el.className = "fb " + klasse;
+    el.textContent = text;
+  }
+
+  // Aufgabe 2.1: Selbstprüfer
+  document.getElementById("pruef21").addEventListener("click", function () {
+    var k = zahl(document.getElementById("kgv21").value);
+    var r = zahl(document.getElementById("rend21").value);
+    var richtig = 0;
+    if (k === null) {
+      setFb("fb21a", "open", "Bitte tragen Sie das KGV ein. Berechnen Sie es als Kurs geteilt durch den Gewinn je Aktie.");
+    } else if (Math.abs(k - KGV_RICHTIG) < 0.05) {
+      richtig++;
+      setFb("fb21a", "ok", "Richtig. Das KGV zeigt, wie viel der Kurs im Verhältnis zum erwarteten Gewinn je Aktie beträgt.");
+    } else {
+      setFb("fb21a", "bad", "Nicht ganz. Das KGV ist der Kurs geteilt durch den Gewinn je Aktie. Prüfen Sie, ob Sie den Gewinn je Aktie und nicht die Dividende verwendet haben.");
+    }
+    if (r === null) {
+      setFb("fb21b", "open", "Bitte tragen Sie die Dividendenrendite ein. Berechnen Sie sie als Dividende je Aktie mal 100 geteilt durch den Kurs.");
+    } else if (Math.abs(r - REND_RICHTIG) < 0.005) {
+      richtig++;
+      setFb("fb21b", "ok", "Richtig. Die Dividendenrendite zeigt, welcher Anteil des Kurses als Dividende zufließt.");
+    } else {
+      setFb("fb21b", "bad", "Nicht ganz. Die Dividendenrendite ist die Dividende je Aktie mal 100 geteilt durch den Kurs. Der Kurs gehört in den Nenner.");
+    }
+    var offen = (k === null ? 1 : 0) + (r === null ? 1 : 0);
+    document.getElementById("score21").textContent = richtig + " von 2 richtig" + (offen ? ", " + offen + " noch offen." : ".");
+  });
+  document.getElementById("reset21").addEventListener("click", function () {
+    document.getElementById("kgv21").value = "";
+    document.getElementById("rend21").value = "";
+    setFb("fb21a", "", "");
+    setFb("fb21b", "", "");
+    document.getElementById("score21").textContent = "";
+  });
+
+  // Aufgabe 2.2, Schritt 1: Antwort wählen
+  var ANTWORTEN = [
+    { t: "Sie haben recht. Die Aktie mit dem niedrigsten KGV ist immer die beste Wahl.", ok: false,
+      h: "Nein. Ein niedriges KGV kann auch auf erwartete Gewinnrückgänge hindeuten. Das KGV allein sagt nichts über die Sicherheit des Geschäftsmodells oder das Risiko." },
+    { t: "Das KGV zeigt, wie viel der Kurs im Verhältnis zum erwarteten Gewinn beträgt. Es ist ein Anhaltspunkt, den Sie zusammen mit Dividende, Geschäftsmodell und Risiko betrachten sollten.", ok: true,
+      h: "Richtig. Das KGV ist eine Bewertungskennzahl. Erst im Zusammenhang mit weiteren Angaben lässt sich eine Aktie einordnen." },
+    { t: "Das KGV ist nur wichtig, wenn Sie die Aktie kurzfristig wieder verkaufen wollen.", ok: false,
+      h: "Nein. Die Bewertung ist auch für eine langfristige Anlage relevant. Das KGV hängt nicht von der Haltedauer ab." },
+    { t: "Das KGV beschreibt nur die Vergangenheit, deshalb hat es keine Aussagekraft.", ok: false,
+      h: "So pauschal nicht. Das KGV beruht auf dem erwarteten Gewinn und ist daher eine Zukunftserwartung. Seine Aussagekraft ist aber begrenzt, deshalb braucht es Ergänzungen." }
+  ];
+  var antwortenEl = document.getElementById("antworten");
+  ANTWORTEN.forEach(function (a, i) {
+    antwortenEl.insertAdjacentHTML("beforeend",
+      '<label class="choice"><input type="radio" name="antwort22" value="' + i + '"> ' + a.t + '</label>');
+  });
+  document.getElementById("pruef22").addEventListener("click", function () {
+    var c = document.querySelector('input[name="antwort22"]:checked');
+    if (!c) { setFb("fb22", "open", "Bitte wählen Sie zuerst eine Antwort aus."); return; }
+    var a = ANTWORTEN[Number(c.value)];
+    setFb("fb22", a.ok ? "ok" : "bad", a.h);
+  });
+  document.getElementById("reset22").addEventListener("click", function () {
+    Array.prototype.forEach.call(document.getElementsByName("antwort22"), function (r) { r.checked = false; });
+    setFb("fb22", "", "");
+  });
+
+  // Aufgabe 2.2, Schritt 2: Angaben wählen
+  var ANGABEN = [
+    { t: "Anlageziele", ok: true, h: "Die Anlageziele sind Grundlage jeder Geeignetheitsprüfung." },
+    { t: "Risikobereitschaft und Verlusttragfähigkeit", ok: true, h: "Der Kunde muss sagen, welche Schwankungen und Verluste er tragen kann." },
+    { t: "Anlagedauer", ok: true, h: "Die Anlagedauer bestimmt, welche Anlagen zu den Zielen passen." },
+    { t: "Kenntnisse und Erfahrungen mit Finanzinstrumenten", ok: true, h: "Sie zeigen, ob der Kunde ein Produkt versteht und einordnen kann." },
+    { t: "Finanzielle Verhältnisse", ok: true, h: "Einkommen, Vermögen und Verpflichtungen bestimmen mit, welches Risiko passt." },
+    { t: "Empfehlung aus dem Bekanntenkreis", ok: false, h: "Eine Empfehlung aus dem persönlichen Umfeld ersetzt die eigenen Angaben des Kunden nicht." }
+  ];
+  var angabenEl = document.getElementById("angaben");
+  ANGABEN.forEach(function (a, i) {
+    angabenEl.insertAdjacentHTML("beforeend",
+      '<label class="choice"><input type="checkbox" name="angabe22" value="' + i + '"> ' + a.t + '</label><div class="fb" id="af' + i + '"></div>');
+  });
+  document.getElementById("pruef22b").addEventListener("click", function () {
+    var richtig = 0, falsch = 0;
+    ANGABEN.forEach(function (a, i) {
+      var c = document.querySelector('input[name="angabe22"][value="' + i + '"]');
+      if (c.checked && a.ok) { richtig++; setFb("af" + i, "ok", "Richtig gewählt. " + a.h); }
+      else if (!c.checked && a.ok) { setFb("af" + i, "bad", "Diese Angabe fehlt. " + a.h); }
+      else if (c.checked && !a.ok) { falsch++; setFb("af" + i, "bad", "Falsch gewählt. " + a.h); }
+      else { setFb("af" + i, "ok", "Richtig nicht gewählt. " + a.h); }
+    });
+    var fehlend = ANGABEN.filter(function (a, i) { return a.ok && !document.querySelector('input[name="angabe22"][value="' + i + '"]').checked; }).length;
+    document.getElementById("score22").textContent = richtig + " von 5 notwendigen Angaben gewählt" + (falsch ? ", " + falsch + " falsch gewählt" : "") + (fehlend ? ", " + fehlend + " fehlen noch." : ".");
+  });
+  document.getElementById("reset22b").addEventListener("click", function () {
+    Array.prototype.forEach.call(document.getElementsByName("angabe22"), function (r) { r.checked = false; });
+    ANGABEN.forEach(function (a, i) { setFb("af" + i, "", ""); });
+    document.getElementById("score22").textContent = "";
+  });
+})();
+</script>
+</body>
+</html>
