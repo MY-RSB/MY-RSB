@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="de">
+<head><meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WG VBWL | BPE 3 | 3. AGB | Interaktive Aufgaben</title>
+<style>
+  :root {
+    --ink: #1c2733; --muted: #5d6b7a; --line: #d9e1ea; --bg: #f4f6f9; --card: #ffffff;
+    --accent: #1f5fa8; --accent-soft: #e8f0fa;
+    --ok: #1e7a4c; --ok-soft: #e6f4ec; --bad: #b3362f; --bad-soft: #fbeceb;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 "Segoe UI", system-ui, Arial, sans-serif; }
+  main { max-width: 820px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.page { margin-bottom: 22px; }
+  header.page .meta { color: var(--accent); font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+  header.page h1 { margin: 4px 0 8px; font-size: 28px; line-height: 1.2; }
+  header.page p { margin: 0; color: var(--muted); }
+  .task { margin-bottom: 22px; padding: 22px 24px 24px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); box-shadow: 0 2px 10px rgba(20, 40, 70, .05); scroll-margin-top: 16px; }
+  .task:target { outline: 3px solid var(--accent-soft); }
+  .task-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
+  .task-head h2 { margin: 0; font-size: 21px; }
+  .badge { padding: 2px 10px; border-radius: 999px; color: var(--accent); background: var(--accent-soft); font-size: 13px; font-weight: 700; }
+  .instructions { margin: 0 0 16px; color: var(--muted); }
+  .progress { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; color: var(--muted); font-size: 14px; }
+  .dots { display: flex; gap: 6px; }
+  .dot { width: 11px; height: 11px; border-radius: 50%; background: var(--line); }
+  .dot.ok { background: var(--ok); } .dot.bad { background: var(--bad); } .dot.now { background: var(--accent); }
+  .question { margin: 0 0 12px; font-size: 18px; font-weight: 700; }
+  .options { display: grid; gap: 8px; }
+  .option { display: flex; gap: 12px; align-items: flex-start; width: 100%; padding: 12px 14px; border: 2px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+  .option:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+  .option:focus-visible, button:focus-visible, .item:focus-visible, .zone:focus-visible { outline: 3px solid #7fb0ea; outline-offset: 2px; }
+  .option .key { flex: 0 0 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--bg); font-size: 14px; font-weight: 700; }
+  .option.chosen-ok { border-color: var(--ok); background: var(--ok-soft); }
+  .option.chosen-bad { border-color: var(--bad); background: var(--bad-soft); }
+  .option.reveal-ok { border-color: var(--ok); border-style: dashed; }
+  .option:disabled { cursor: default; }
+  .feedback { margin-top: 12px; padding: 12px 14px; border-left: 4px solid; border-radius: 8px; }
+  .feedback.ok { border-color: var(--ok); background: var(--ok-soft); }
+  .feedback.bad { border-color: var(--bad); background: var(--bad-soft); }
+  .feedback strong { display: block; margin-bottom: 2px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  .btn { padding: 10px 18px; border: 2px solid var(--accent); border-radius: 10px; background: var(--accent); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+  .btn.secondary { background: #fff; color: var(--accent); }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .result { padding: 16px; border-radius: 10px; background: var(--accent-soft); }
+  .result .score { font-size: 26px; font-weight: 800; }
+  .review { margin: 12px 0 0; padding-left: 20px; }
+  .review li { margin-bottom: 8px; }
+  /* Zuordnung */
+  .pool, .zone { min-height: 64px; padding: 10px; border: 2px dashed var(--line); border-radius: 12px; }
+  .pool { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; background: var(--bg); }
+  .pool:empty::before { content: "Alle Aussagen sind zugeordnet."; color: var(--muted); font-size: 14px; }
+  .zones { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+  .zone { display: flex; flex-direction: column; gap: 8px; background: #fff; border-style: solid; cursor: pointer; }
+  .zone h3 { margin: 0 0 2px; font-size: 16px; }
+  .zone.over, .zone.can-drop { border-color: var(--accent); background: var(--accent-soft); }
+  .item { padding: 9px 12px; border: 2px solid var(--line); border-radius: 9px; background: #fff; font-size: 16px; cursor: grab; user-select: none; touch-action: none; }
+  .item.selected { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .item.ok { border-color: var(--ok); background: var(--ok-soft); }
+  .item.bad { border-color: var(--bad); background: var(--bad-soft); }
+  .item .why { display: block; margin-top: 6px; color: var(--ink); font-size: 14px; }
+  .item .mark { font-weight: 800; margin-right: 6px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  @media (max-width: 560px) { body { font-size: 16px; } .task { padding: 18px 16px; } header.page h1 { font-size: 23px; } }
+</style>
+</head>
+<body>
+<main id="app"></main>
+
+<!-- Die Daten erzeugt render_exercise_odt.py aus exercise-content.json. -->
+<script type="application/json" id="daten">{
+ "title": "WG VBWL | BPE 3 | 3. AGB",
+ "meta": "WG VBWL · BPE 3 · Interaktive Aufgaben",
+ "intro": "Hier bearbeiten Sie die interaktive Aufgabe 1.9. Die übrigen Aufgaben lösen Sie im Arbeitsblatt. Die Seite braucht keine Anmeldung und speichert nichts.",
+ "tasks": [
+  {
+   "number": "1.9",
+   "type": "selbstpruefer",
+   "anchor": "aufgabe-1-9",
+   "title": "AGB richtig einordnen",
+   "instructions": "Beantworten Sie die vier Fragen einzeln. Die Erklärung wird jeweils direkt nach Ihrer Antwort angezeigt. Am Ende sehen Sie Ihr Ergebnis und können den Selbstprüfer neu starten.",
+   "questions": [
+    {
+     "question": "Welche Aussage beschreibt AGB am treffendsten?",
+     "options": [
+      {
+       "text": "Vorformulierte Bedingungen für eine Vielzahl von Verträgen",
+       "correct": true,
+       "explanation": "Das ist die zentrale Definition von AGB im Unterricht."
+      },
+      {
+       "text": "Jede mündliche Absprache zwischen zwei einzelnen Vertragspartnern",
+       "correct": false,
+       "explanation": "Eine individuell ausgehandelte mündliche Absprache ist nicht schon deshalb eine vorformulierte Bedingung für eine Vielzahl von Verträgen."
+      },
+      {
+       "text": "Eine staatliche Genehmigung für den Abschluss eines Kaufvertrags",
+       "correct": false,
+       "explanation": "AGB sind Vertragsbedingungen und keine behördliche Genehmigung."
+      }
+     ]
+    },
+    {
+     "question": "Welche Vorschrift betrifft überraschende Klauseln?",
+     "options": [
+      {
+       "text": "§ 305c BGB",
+       "correct": true,
+       "explanation": "§ 305c BGB regelt Überraschungsklauseln. Sie werden nicht Bestandteil des Kaufvertrags."
+      },
+      {
+       "text": "§ 308 BGB",
+       "correct": false,
+       "explanation": "§ 308 BGB betrifft Klauseln, deren Wirksamkeit anhand einer Wertung beurteilt wird."
+      },
+      {
+       "text": "§ 309 BGB",
+       "correct": false,
+       "explanation": "§ 309 BGB betrifft Klauseln, die ohne Wertungsmöglichkeit verboten sind."
+      }
+     ]
+    },
+    {
+     "question": "Wie sind Klauseln nach § 308 BGB grundsätzlich einzuordnen?",
+     "options": [
+      {
+       "text": "Sie sind nicht generell verboten und können bei unangemessener Benachteiligung unwirksam sein.",
+       "correct": true,
+       "explanation": "Bei § 308 BGB ist eine Wertung erforderlich. Eine unangemessene Benachteiligung kann zur Unwirksamkeit führen."
+      },
+      {
+       "text": "Sie sind ausnahmslos wirksam, sobald sie gedruckt wurden.",
+       "correct": false,
+       "explanation": "Der Druck in einem Formular macht eine Klausel nicht automatisch wirksam."
+      },
+      {
+       "text": "Sie dürfen grundsätzlich nie in AGB stehen.",
+       "correct": false,
+       "explanation": "Das Unterrichtsmaterial ordnet dieses grundsätzliche Verbot den Klauseln nach § 309 BGB zu."
+      }
+     ]
+    },
+    {
+     "question": "Welche Aussage zu Klauseln nach § 309 BGB entspricht dem Unterricht?",
+     "options": [
+      {
+       "text": "Sie dürfen nicht in AGB stehen.",
+       "correct": true,
+       "explanation": "Das Unterrichtsmaterial beschreibt § 309 BGB als Verbot bestimmter Klauseln ohne Wertungsmöglichkeit."
+      },
+      {
+       "text": "Sie werden nur dann geprüft, wenn beide Parteien ihre Wirkung bestreiten.",
+       "correct": false,
+       "explanation": "Das ist keine Aussage aus dem Unterricht zu § 309 BGB."
+      },
+      {
+       "text": "Sie sind nur für mündliche Verträge vorgesehen.",
+       "correct": false,
+       "explanation": "§ 309 BGB wird hier im Zusammenhang mit Klauseln in AGB behandelt."
+      }
+     ]
+    }
+   ],
+   "finish": {
+    "allRight": "Sie haben alle Fragen richtig beantwortet und können AGB, Überraschungsklauseln sowie §§ 308 und 309 BGB sicher unterscheiden.",
+    "notAllRight": "Wiederholen Sie die Unterscheidung: Überraschungsklauseln fallen unter § 305c BGB. § 308 BGB verlangt eine Wertung, während § 309 BGB bestimmte Klauseln ohne Wertungsmöglichkeit verbietet."
+   }
+  }
+ ]
+}</script>
+
+<!-- Feste Vorlage für Selbstprüfer und Zuordnung (dashboard/core/exercise.js: INTERACTIVE_TEMPLATE_TYPES) -->
+<script>
+(function () {
+  'use strict';
+  var data = JSON.parse(document.getElementById('daten').textContent);
+  var app = document.getElementById('app');
+
+  function el(tag, attrs, children) {
+    var node = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (key) {
+      if (key === 'text') node.textContent = attrs[key];
+      else if (key === 'class') node.className = attrs[key];
+      else node.setAttribute(key, attrs[key]);
+    });
+    (children || []).forEach(function (child) { if (child) node.appendChild(child); });
+    return node;
+  }
+  function shuffle(list) {
+    var copy = list.slice();
+    for (var i = copy.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = copy[i]; copy[i] = copy[j]; copy[j] = t; }
+    return copy;
+  }
+  var TYPE_LABEL = { selbstpruefer: 'Selbstprüfer', zuordnung: 'Zuordnung' };
+
+  document.title = data.title + ' | Interaktive Aufgaben';
+  app.appendChild(el('header', { class: 'page' }, [
+    el('div', { class: 'meta', text: data.meta }),
+    el('h1', { text: data.title }),
+    el('p', { text: data.intro })
+  ]));
+
+  data.tasks.forEach(function (task) {
+    var body = el('div');
+    var live = el('div', { class: 'sr', 'aria-live': 'polite' });
+    app.appendChild(el('section', { class: 'task', id: task.anchor, 'aria-labelledby': task.anchor + '-titel' }, [
+      el('div', { class: 'task-head' }, [el('h2', { id: task.anchor + '-titel', text: 'Aufgabe ' + task.number + ': ' + task.title }), el('span', { class: 'badge', text: TYPE_LABEL[task.type] })]),
+      el('p', { class: 'instructions', text: task.instructions }),
+      body, live
+    ]));
+    if (task.type === 'selbstpruefer') selbstpruefer(task, body, live);
+    if (task.type === 'zuordnung') zuordnung(task, body, live);
+  });
+
+  /* ---------- Selbstprüfer ---------- */
+  function selbstpruefer(task, box, live) {
+    var state;
+    function start() {
+      state = { index: 0, answers: [], order: task.questions.map(function (q) { return shuffle(q.options); }) };
+      render();
+    }
+    function dots() {
+      return el('div', { class: 'dots', 'aria-hidden': 'true' }, task.questions.map(function (q, i) {
+        var answer = state.answers[i];
+        return el('span', { class: 'dot' + (answer ? (answer.correct ? ' ok' : ' bad') : i === state.index ? ' now' : '') });
+      }));
+    }
+    function render() {
+      box.innerHTML = '';
+      if (state.index >= task.questions.length) return finish();
+      var q = task.questions[state.index];
+      var answer = state.answers[state.index];
+      box.appendChild(el('div', { class: 'progress' }, [dots(), el('span', { text: 'Frage ' + (state.index + 1) + ' von ' + task.questions.length })]));
+      box.appendChild(el('p', { class: 'question', text: q.question }));
+      var options = el('div', { class: 'options', role: 'group', 'aria-label': 'Antworten' });
+      state.order[state.index].forEach(function (option, i) {
+        var cls = 'option';
+        if (answer) cls += option === answer.option ? (option.correct ? ' chosen-ok' : ' chosen-bad') : (option.correct ? ' reveal-ok' : '');
+        var button = el('button', { type: 'button', class: cls }, [el('span', { class: 'key', text: String.fromCharCode(65 + i) }), el('span', { text: option.text })]);
+        if (answer) button.disabled = true;
+        else button.addEventListener('click', function () { choose(option); });
+        options.appendChild(button);
+      });
+      box.appendChild(options);
+      if (answer) {
+        var right = answer.option.correct;
+        box.appendChild(el('div', { class: 'feedback ' + (right ? 'ok' : 'bad') }, [
+          el('strong', { text: right ? 'Richtig.' : 'Nicht richtig.' }),
+          el('span', { text: answer.option.explanation + (right ? '' : ' Richtig ist: „' + q.options.filter(function (o) { return o.correct; })[0].text + '“') })
+        ]));
+        var next = el('button', { type: 'button', class: 'btn', text: state.index + 1 < task.questions.length ? 'Nächste Frage' : 'Ergebnis anzeigen' });
+        next.addEventListener('click', function () { state.index += 1; render(); });
+        box.appendChild(el('div', { class: 'actions' }, [next]));
+        next.focus();
+      }
+    }
+    function choose(option) {
+      state.answers[state.index] = { option: option, correct: option.correct };
+      live.textContent = option.correct ? 'Richtig.' : 'Nicht richtig.';
+      render();
+    }
+    function finish() {
+      var right = state.answers.filter(function (a) { return a.correct; }).length;
+      var wrong = task.questions.map(function (q, i) { return { q: q, a: state.answers[i] }; }).filter(function (x) { return !x.a.correct; });
+      var result = el('div', { class: 'result' }, [
+        el('div', { class: 'progress' }, [dots()]),
+        el('div', { class: 'score', text: right + ' von ' + task.questions.length + ' richtig' }),
+        el('p', { text: right === task.questions.length ? task.finish.allRight : task.finish.notAllRight })
+      ]);
+      if (wrong.length) {
+        result.appendChild(el('strong', { text: 'Das sollten Sie sich noch einmal ansehen:' }));
+        result.appendChild(el('ul', { class: 'review' }, wrong.map(function (x) {
+          var correct = x.q.options.filter(function (o) { return o.correct; })[0];
+          var end = /[.!?]$/.test(correct.text) ? '“ ' : '“. ';
+          return el('li', {}, [el('strong', { text: x.q.question + ' ' }), el('span', { text: 'Richtig: „' + correct.text + end + correct.explanation })]);
+        })));
+      }
+      var again = el('button', { type: 'button', class: 'btn secondary', text: 'Neu starten' });
+      again.addEventListener('click', start);
+      box.appendChild(result);
+      box.appendChild(el('div', { class: 'actions' }, [again]));
+      live.textContent = right + ' von ' + task.questions.length + ' richtig.';
+    }
+    start();
+  }
+
+  /* ---------- Zuordnung ---------- */
+  function zuordnung(task, box, live) {
+    var place, selected, checked, items;
+    function start() {
+      items = shuffle(task.items);
+      place = new Map(); selected = null; checked = false;
+      render();
+    }
+    function itemNode(item) {
+      var cls = 'item' + (selected === item ? ' selected' : '');
+      var children = [];
+      if (checked) {
+        var ok = place.get(item) === item.category;
+        cls += ok ? ' ok' : ' bad';
+        children.push(el('span', { class: 'mark', text: ok ? '✓' : '✗' }));
+      }
+      children.push(el('span', { text: item.text }));
+      if (checked && place.get(item) !== item.category) children.push(el('span', { class: 'why', text: item.explanation }));
+      var node = el('div', { class: cls, tabindex: '0', role: 'button', draggable: checked ? 'false' : 'true', 'aria-pressed': String(selected === item) }, children);
+      if (!checked) {
+        node.addEventListener('click', function (event) { event.stopPropagation(); selected = selected === item ? null : item; render(); });
+        node.addEventListener('keydown', function (event) { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); node.click(); } });
+        node.addEventListener('dragstart', function (event) { selected = item; event.dataTransfer.setData('text/plain', 'x'); });
+      }
+      return node;
+    }
+    function dropTarget(node, categoryId) {
+      if (checked) return;
+      node.addEventListener('click', function () { if (selected) { move(selected, categoryId); } });
+      node.addEventListener('keydown', function (event) { if ((event.key === 'Enter' || event.key === ' ') && selected) { event.preventDefault(); move(selected, categoryId); } });
+      node.addEventListener('dragover', function (event) { event.preventDefault(); node.classList.add('over'); });
+      node.addEventListener('dragleave', function () { node.classList.remove('over'); });
+      node.addEventListener('drop', function (event) { event.preventDefault(); if (selected) move(selected, categoryId); });
+    }
+    function move(item, categoryId) {
+      if (categoryId) place.set(item, categoryId); else place.delete(item);
+      selected = null;
+      live.textContent = categoryId ? 'Zugeordnet.' : 'Zurück in die Auswahl gelegt.';
+      render();
+    }
+    function render() {
+      box.innerHTML = '';
+      var pool = el('div', { class: 'pool', 'aria-label': 'Noch nicht zugeordnete Aussagen', tabindex: selected ? '0' : '-1' }, items.filter(function (item) { return !place.has(item); }).map(itemNode));
+      dropTarget(pool, null);
+      box.appendChild(pool);
+      box.appendChild(el('div', { class: 'zones' }, task.categories.map(function (category) {
+        var zone = el('div', { class: 'zone' + (selected ? ' can-drop' : ''), tabindex: selected ? '0' : '-1', 'aria-label': 'Feld ' + category.label }, [el('h3', { text: category.label })].concat(
+          items.filter(function (item) { return place.get(item) === category.id; }).map(itemNode)));
+        dropTarget(zone, category.id);
+        return zone;
+      })));
+      var actions = el('div', { class: 'actions' });
+      if (checked) {
+        var right = items.filter(function (item) { return place.get(item) === item.category; }).length;
+        box.appendChild(el('div', { class: 'result', style: 'margin-top:14px' }, [
+          el('div', { class: 'score', text: right + ' von ' + items.length + ' richtig' }),
+          el('p', { text: right === items.length ? 'Alle Aussagen sind richtig zugeordnet.' : 'Bei den rot markierten Aussagen steht die Erklärung direkt darunter.' })
+        ]));
+        var again = el('button', { type: 'button', class: 'btn secondary', text: 'Neu starten' });
+        again.addEventListener('click', start);
+        actions.appendChild(again);
+        live.textContent = right + ' von ' + items.length + ' richtig.';
+      } else {
+        var check = el('button', { type: 'button', class: 'btn', text: 'Prüfen' });
+        check.disabled = place.size < items.length;
+        check.title = check.disabled ? 'Ordnen Sie zuerst alle Aussagen zu.' : '';
+        check.addEventListener('click', function () { checked = true; render(); });
+        var reset = el('button', { type: 'button', class: 'btn secondary', text: 'Zurücksetzen' });
+        reset.addEventListener('click', start);
+        actions.appendChild(check); actions.appendChild(reset);
+      }
+      box.appendChild(actions);
+    }
+    start();
+  }
+})();
+</script>
+</body>
+</html>
