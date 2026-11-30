@@ -1,0 +1,1176 @@
+<!doctype html>
+<html lang="de">
+<head><meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kaufvertrag am Beispiel Verbrauchsgüterkauf | Interaktive Aufgaben</title>
+<style>
+  :root {
+    --ink: #1c2733; --muted: #5d6b7a; --line: #d9e1ea; --bg: #f4f6f9; --card: #ffffff;
+    --accent: #1f5fa8; --accent-soft: #e8f0fa;
+    --ok: #1e7a4c; --ok-soft: #e6f4ec; --bad: #b3362f; --bad-soft: #fbeceb;
+    --gold: #c98a00; --gold-soft: #fff6dd;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 "Segoe UI", system-ui, Arial, sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.page { margin-bottom: 22px; }
+  header.page .meta { color: var(--accent); font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+  header.page h1 { margin: 4px 0 8px; font-size: 28px; line-height: 1.2; }
+  header.page p { margin: 0; color: var(--muted); }
+  .task { margin-bottom: 22px; padding: 22px 24px 24px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); box-shadow: 0 2px 10px rgba(20, 40, 70, .05); scroll-margin-top: 16px; }
+  .task:target { outline: 3px solid var(--accent-soft); }
+  .task-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
+  .task-head h2 { margin: 0; font-size: 21px; }
+  .badge { padding: 2px 10px; border-radius: 999px; color: var(--accent); background: var(--accent-soft); font-size: 13px; font-weight: 700; }
+  .fall { margin: 8px 0 14px; border: 1px solid var(--line); border-radius: 10px; background: #f7f9fc; }
+  .fall summary { padding: 9px 14px; cursor: pointer; font-weight: 700; color: var(--accent); }
+  .fall .fall-text { padding: 0 14px 10px; font-size: 16px; }
+  .fall .fall-text p { margin: 0 0 6px; }
+  .instructions { margin: 0 0 16px; color: var(--muted); }
+  .progress { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; color: var(--muted); font-size: 14px; }
+  .dots { display: flex; gap: 6px; }
+  .dot { width: 11px; height: 11px; border-radius: 50%; background: var(--line); }
+  .dot.ok { background: var(--ok); } .dot.bad { background: var(--bad); } .dot.now { background: var(--accent); }
+  .question { margin: 0 0 12px; font-size: 18px; font-weight: 700; }
+  .step-label { margin: 14px 0 6px; font-weight: 700; }
+  .step-label.off { color: var(--muted); }
+  .options { display: grid; gap: 8px; }
+  .option { display: flex; gap: 12px; align-items: flex-start; width: 100%; padding: 12px 14px; border: 2px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+  .option:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+  .option:focus-visible, button:focus-visible, .item:focus-visible, .zone:focus-visible, .satz:focus-visible, .slot:focus-visible { outline: 3px solid #7fb0ea; outline-offset: 2px; }
+  .option .key { flex: 0 0 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--bg); font-size: 14px; font-weight: 700; }
+  .option.selected { border-color: var(--accent); background: var(--accent-soft); }
+  .option.chosen-ok { border-color: var(--ok); background: var(--ok-soft); }
+  .option.chosen-bad { border-color: var(--bad); background: var(--bad-soft); }
+  .option.reveal-ok { border-color: var(--ok); border-style: dashed; }
+  .option:disabled { cursor: default; }
+  .pills { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .pill { padding: 6px 12px; border: 2px solid var(--line); border-radius: 999px; background: #fff; color: var(--ink); font: inherit; font-size: 15px; cursor: pointer; }
+  .pill.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+  .pill:disabled { cursor: default; }
+  .feedback { margin-top: 12px; padding: 12px 14px; border-left: 4px solid; border-radius: 8px; }
+  .feedback.ok { border-color: var(--ok); background: var(--ok-soft); }
+  .feedback.bad { border-color: var(--bad); background: var(--bad-soft); }
+  .feedback.info { border-color: var(--gold); background: var(--gold-soft); }
+  .feedback strong { display: block; margin-bottom: 2px; }
+  .feedback ul { margin: 6px 0 0; padding-left: 20px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  .btn { padding: 10px 18px; border: 2px solid var(--accent); border-radius: 10px; background: var(--accent); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+  .btn.secondary { background: #fff; color: var(--accent); }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .result { padding: 16px; border-radius: 10px; background: var(--accent-soft); }
+  .result .score { font-size: 26px; font-weight: 800; }
+  .review { margin: 12px 0 0; padding-left: 20px; }
+  .review li { margin-bottom: 8px; }
+  /* Zuordnung */
+  .pool, .zone { min-height: 64px; padding: 10px; border: 2px dashed var(--line); border-radius: 12px; }
+  .pool { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; background: var(--bg); }
+  .pool:empty::before { content: "Alle Aussagen sind zugeordnet."; color: var(--muted); font-size: 14px; }
+  .zones { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+  .zone { display: flex; flex-direction: column; gap: 8px; background: #fff; border-style: solid; cursor: pointer; }
+  .zone h3 { margin: 0 0 2px; font-size: 16px; }
+  .zone.over, .zone.can-drop { border-color: var(--accent); background: var(--accent-soft); }
+  .item { padding: 9px 12px; border: 2px solid var(--line); border-radius: 9px; background: #fff; font-size: 16px; cursor: grab; user-select: none; touch-action: none; }
+  .item.selected { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .item.ok { border-color: var(--ok); background: var(--ok-soft); }
+  .item.bad { border-color: var(--bad); background: var(--bad-soft); }
+  .item .why, .why { display: block; margin-top: 6px; color: var(--ink); font-size: 14px; }
+  .item .mark { font-weight: 800; margin-right: 6px; }
+  /* Matrix */
+  .matrix-wrap { overflow-x: auto; }
+  .matrix { width: 100%; border-collapse: collapse; font-size: 16px; }
+  .matrix th { padding: 8px 6px; background: var(--accent-soft); color: var(--accent); font-size: 14px; text-align: center; }
+  .matrix th:first-child { text-align: left; }
+  .matrix td { padding: 9px 6px; border-top: 1px solid var(--line); }
+  .matrix td.c { width: 14%; text-align: center; }
+  .matrix input { width: 22px; height: 22px; accent-color: var(--accent); }
+  .matrix tr.ok td { background: var(--ok-soft); } .matrix tr.bad td { background: var(--bad-soft); }
+  /* Fehlerdetektiv */
+  .doc { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .doc .doc-head { padding: 8px 12px; border-bottom: 1px solid var(--line); background: #f3f5f8; color: var(--muted); font-size: 14px; }
+  .doc .doc-body { padding: 12px 14px; line-height: 1.95; }
+  .satz { padding: 1px 2px; border-radius: 4px; cursor: pointer; }
+  .satz:hover { background: var(--accent-soft); }
+  .satz.mark { background: #ffe1a8; box-shadow: inset 0 -2px 0 var(--gold); }
+  .satz.richtig { background: var(--ok-soft); box-shadow: inset 0 -2px 0 var(--ok); }
+  .satz.falsch { background: var(--bad-soft); box-shadow: inset 0 -2px 0 var(--bad); }
+  .satz.verpasst { outline: 2px dashed var(--bad); }
+  .count { font-weight: 700; color: var(--accent); }
+  /* Rechnen */
+  .fields { display: grid; gap: 10px; }
+  .field-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .field-row label { flex: 1 1 260px; }
+  .field-row input { width: 150px; padding: 8px 10px; border: 2px solid var(--line); border-radius: 8px; font: inherit; text-align: right; }
+  .field-row input.ok { border-color: var(--ok); background: var(--ok-soft); }
+  .field-row input.bad { border-color: var(--bad); background: var(--bad-soft); }
+  .field-row .unit { min-width: 30px; color: var(--muted); }
+  .slider-box { margin-bottom: 16px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: #fafbfd; }
+  .slider-box input[type=range] { width: 100%; accent-color: var(--accent); }
+  .slider-out { display: grid; gap: 4px; margin-top: 8px; }
+  .slider-out div { display: flex; justify-content: space-between; gap: 10px; }
+  .meter { position: relative; height: 30px; margin-top: 10px; overflow: hidden; border-radius: 8px; background: #e3e7ee; }
+  .meter .fill { position: absolute; top: 0; bottom: 0; left: 0; background: var(--accent); }
+  .meter .limit { position: absolute; top: 0; bottom: 0; width: 3px; background: var(--bad); }
+  .rule-status { margin-top: 6px; font-weight: 700; }
+  /* Zeitstrahl */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .chip { padding: 8px 12px; border: 2px solid var(--line); border-radius: 9px; background: #fff; color: var(--ink); font: inherit; font-size: 15px; cursor: pointer; }
+  .chip.selected { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .chip:disabled { opacity: .35; cursor: default; }
+  .timeline { position: relative; display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 8px; padding-top: 34px; }
+  .timeline::before { content: ""; position: absolute; top: 15px; left: 0; right: 0; height: 4px; border-radius: 2px; background: var(--accent); }
+  .slot { position: relative; min-height: 88px; padding: 8px; border: 2px dashed var(--line); border-radius: 10px; background: #fafbfd; font-size: 15px; cursor: pointer; }
+  .slot::before { content: ""; position: absolute; top: -26px; left: 50%; width: 14px; height: 14px; margin-left: -7px; border: 3px solid var(--accent); border-radius: 50%; background: #fff; }
+  .slot .when { display: block; margin-bottom: 4px; color: var(--accent); font-size: 14px; font-weight: 700; }
+  .slot.can-drop { border-color: var(--accent); background: var(--accent-soft); }
+  .slot.ok { border: 2px solid var(--ok); background: var(--ok-soft); }
+  .slot.bad { border: 2px solid var(--bad); background: var(--bad-soft); }
+  /* Reihenfolge */
+  .steps { display: grid; gap: 8px; }
+  .step { display: flex; gap: 12px; align-items: center; width: 100%; padding: 10px 12px; border: 2px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+  .step .n { flex: 0 0 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--bg); font-weight: 800; }
+  .step.set .n { background: var(--accent); color: #fff; }
+  .step.ok { border-color: var(--ok); background: var(--ok-soft); }
+  .step.bad { border-color: var(--bad); background: var(--bad-soft); }
+  /* Code-Schloss */
+  .lock-grid { display: grid; grid-template-columns: 1fr 230px; gap: 16px; align-items: start; }
+  .riddles { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .riddles li { padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fafbfd; }
+  .riddles b { color: var(--accent); }
+  .lock { padding: 16px; border-radius: 14px; background: var(--ink); color: #fff; text-align: center; }
+  .lock.open { background: var(--ok); }
+  .lock .icon { font-size: 40px; }
+  .digits { display: flex; justify-content: center; gap: 6px; margin: 10px 0; }
+  .digits input { width: 38px; height: 48px; border: 0; border-radius: 8px; font: inherit; font-size: 22px; font-weight: 800; text-align: center; }
+  .lock .btn { border-color: #fff; background: #fff; color: var(--ink); }
+  .lock-msg { min-height: 22px; margin-top: 8px; font-size: 15px; }
+  /* Gespräch */
+  .dialog { display: grid; gap: 8px; }
+  .bubble { max-width: 82%; padding: 9px 12px; border-radius: 12px; font-size: 16px; }
+  .bubble .who { display: block; color: var(--muted); font-size: 12px; font-weight: 700; }
+  .bubble.them { justify-self: start; border-bottom-left-radius: 3px; background: #f1f3f6; }
+  .bubble.me { justify-self: end; border-bottom-right-radius: 3px; background: var(--accent-soft); }
+  .mood { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; color: var(--muted); font-size: 14px; }
+  .mood .bar { flex: 1; height: 10px; overflow: hidden; border-radius: 5px; background: var(--line); }
+  .mood .bar i { display: block; height: 100%; background: var(--ok); transition: width .3s; }
+  .role { margin: 0 0 10px; padding: 8px 12px; border-radius: 8px; background: var(--gold-soft); }
+  /* Marktdiagramm */
+  .market { display: grid; grid-template-columns: 1.35fr 1fr; gap: 18px; align-items: start; }
+  .market svg { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+  .controls { display: grid; gap: 12px; }
+  .controls label { display: block; font-size: 15px; font-weight: 600; }
+  .controls .val { float: right; color: var(--accent); font-weight: 700; }
+  .controls input[type=range] { width: 100%; accent-color: var(--accent); }
+  .values { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .values td { padding: 4px 6px; border-bottom: 1px solid var(--line); }
+  .values td + td { text-align: right; white-space: nowrap; }
+  .up { color: var(--ok); } .down { color: var(--bad); }
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; color: var(--muted); font-size: 13px; }
+  .legend i { display: inline-block; width: 12px; height: 12px; margin-right: 4px; border-radius: 2px; vertical-align: -1px; }
+  .scenario { margin-bottom: 10px; padding: 10px 12px; border: 1px solid #f0d27a; border-radius: 10px; background: var(--gold-soft); }
+  .predict { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; align-items: center; margin: 10px 0; }
+  .sub { margin: 22px 0 8px; font-size: 17px; }
+  .hidden { display: none !important; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  @media (max-width: 680px) {
+    body { font-size: 16px; } .task { padding: 18px 16px; } header.page h1 { font-size: 23px; }
+    .market, .lock-grid { grid-template-columns: 1fr; }
+    .timeline { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+<main id="app"></main>
+
+<!-- Die Daten erzeugt render_exercise_odt.py aus exercise-content.json. -->
+<script type="application/json" id="daten">{
+ "title": "Kaufvertrag am Beispiel Verbrauchsgüterkauf",
+ "meta": "WG VBWL · BPE 3 · Interaktive Aufgaben",
+ "intro": "Hier bearbeiten Sie die interaktiven Aufgaben 1.2, 1.5 und 1.6. Die übrigen Aufgaben lösen Sie im Arbeitsblatt. Die Seite braucht keine Anmeldung und speichert nichts.",
+ "tasks": [
+  {
+   "number": "1.2",
+   "type": "matrix",
+   "anchor": "aufgabe-1-2",
+   "title": "Pflichten aus dem Kaufvertrag",
+   "instructions": "Kreuzen Sie in jeder Zeile an, welche Partei die Pflicht erfüllen muss. Bei manchen Zeilen treffen mehrere Spalten zu. Danach klicken Sie auf „Prüfen“ und lesen die Erklärungen.",
+   "fall": {
+    "title": "Kühl-Gefrier-Kombination für die neue Küche",
+    "paragraphs": [
+     "Mira Hofmann lebt in Freiburg im Breisgau und richtet ihre Küche neu ein. Im Fachmarkt der Müller Haushaltsgeräte GmbH in Emmendingen entscheidet sie sich für eine Kühl-Gefrier-Kombination, die sie für ihren privaten Haushalt nutzen möchte. Die Müller Haushaltsgeräte GmbH verkauft Haushaltsgeräte im Rahmen ihres Geschäftsbetriebs.",
+     "Am 28.11.2026 schließen beide den Kaufvertrag ab, dessen Angaben der Steckbrief zeigt. Zum Ort der Übergabe des Geräts und zum Ort der Zahlung enthält der Vertrag keine Regelung."
+    ]
+   },
+   "columns": [
+    {
+     "id": "verkaeuferin",
+     "label": "Verkäuferin"
+    },
+    {
+     "id": "kaeuferin",
+     "label": "Käuferin"
+    }
+   ],
+   "rows": [
+    {
+     "text": "Das Eigentum an der Kühl-Gefrier-Kombination auf die andere Partei übertragen",
+     "correct": [
+      "verkaeuferin"
+     ],
+     "explanation": "Die Eigentumsverschaffung gehört zu den Pflichten des Verkäufers nach § 433 Abs. 1 Satz 1 BGB."
+    },
+    {
+     "text": "Die Kühl-Gefrier-Kombination an die andere Partei übergeben",
+     "correct": [
+      "verkaeuferin"
+     ],
+     "explanation": "Die Übergabe der verkauften Sache schuldet nach § 433 Abs. 1 Satz 1 BGB die Verkäuferin."
+    },
+    {
+     "text": "Den vereinbarten Kaufpreis von 799,00 € bezahlen",
+     "correct": [
+      "kaeuferin"
+     ],
+     "explanation": "Die Zahlung des Kaufpreises ist die Hauptpflicht der Käuferin nach § 433 Abs. 2 BGB."
+    },
+    {
+     "text": "Die gekaufte Kühl-Gefrier-Kombination abnehmen",
+     "correct": [
+      "kaeuferin"
+     ],
+     "explanation": "Die Abnahme der Ware gehört nach § 433 Abs. 2 BGB zu den Pflichten der Käuferin."
+    },
+    {
+     "text": "Die im Vertrag vereinbarten Zahlungs- und Lieferbedingungen einhalten",
+     "correct": [
+      "verkaeuferin",
+      "kaeuferin"
+     ],
+     "explanation": "Vereinbarte Bedingungen binden beide Parteien, die Verkäuferin bei der Lieferung und die Käuferin bei der Zahlung."
+    }
+   ]
+  },
+  {
+   "number": "1.5",
+   "type": "gespraech",
+   "anchor": "aufgabe-1-5",
+   "title": "Verkaufsgespräch zur Vertragsgestaltung",
+   "instructions": "Wählen Sie im Gespräch jeweils die Antwort, die rechtlich zutrifft. Nach jeder Entscheidung geht das Gespräch weiter, am Ende erhalten Sie eine Auswertung.",
+   "fall": {
+    "title": "Kühl-Gefrier-Kombination für die neue Küche",
+    "paragraphs": [
+     "Mira Hofmann lebt in Freiburg im Breisgau und richtet ihre Küche neu ein. Im Fachmarkt der Müller Haushaltsgeräte GmbH in Emmendingen entscheidet sie sich für eine Kühl-Gefrier-Kombination, die sie für ihren privaten Haushalt nutzen möchte. Die Müller Haushaltsgeräte GmbH verkauft Haushaltsgeräte im Rahmen ihres Geschäftsbetriebs.",
+     "Am 28.11.2026 schließen beide den Kaufvertrag ab, dessen Angaben der Steckbrief zeigt. Zum Ort der Übergabe des Geräts und zum Ort der Zahlung enthält der Vertrag keine Regelung."
+    ]
+   },
+   "role": "Sie sind Verkaufsberaterin oder Verkaufsberater bei der Müller Haushaltsgeräte GmbH.",
+   "partner": "Mira Hofmann",
+   "start": "s1",
+   "nodes": {
+    "s1": {
+     "say": "Im Internet habe ich gelesen, dass das Gesetz Preis und Ausstattung eines Kühlschranks festlegt. Dann kann ich mit Ihnen über den Vertrag ja gar nicht sprechen, oder?",
+     "options": [
+      {
+       "text": "Das Gesetz macht dazu im Grundsatz keine Vorgaben, wir legen Preis und Ausstattung im Vertrag gemeinsam fest.",
+       "next": "s2",
+       "points": 20
+      },
+      {
+       "text": "Der Preis ist gesetzlich vorgegeben, nur über die Ausstattung dürfen wir noch sprechen.",
+       "next": "s3",
+       "points": -20
+      },
+      {
+       "text": "Der Preis richtet sich nach der Preisempfehlung des Herstellers, an die wir gebunden sind.",
+       "next": "s3",
+       "points": -20
+      }
+     ]
+    },
+    "s2": {
+     "say": "Dann möchte ich auch Zahlung und Termin mit Ihnen absprechen. Darf ich das mitbestimmen, oder legen Sie als Verkäufer alles allein fest?",
+     "options": [
+      {
+       "text": "Beide Parteien vereinbaren die Bedingungen, deshalb können wir Ihre Wünsche zu Zahlung und Termin besprechen.",
+       "next": "s4",
+       "points": 20
+      },
+      {
+       "text": "Die Bedingungen legen allein wir als Verkäufer fest, Sie können sie nur annehmen oder ablehnen.",
+       "next": "end_schlecht",
+       "points": -30
+      }
+     ]
+    },
+    "s3": {
+     "say": "Das wundert mich. Ich dachte, dass solche Dinge vom Gesetz abhängen. Wer entscheidet denn nun über Zahlung und Termin?",
+     "options": [
+      {
+       "text": "Das Gesetz schreibt diese Punkte nicht vor, wir vereinbaren sie gemeinsam und halten uns an die Schranken.",
+       "next": "s4",
+       "points": 10
+      },
+      {
+       "text": "Das Gesetz legt Zahlungs- und Lieferbedingungen für alle Verträge einheitlich fest.",
+       "next": "end_schlecht",
+       "points": -30
+      }
+     ]
+    },
+    "s4": {
+     "say": "Gibt es denn gar keine Grenzen für das, was wir im Kaufvertrag vereinbaren können?",
+     "options": [
+      {
+       "text": "Doch, zum Beispiel sind sittenwidrige Rechtsgeschäfte nach § 138 BGB nichtig.",
+       "next": "end_gut",
+       "points": 30
+      },
+      {
+       "text": "Nein, jede Vereinbarung gilt, sobald beide sie unterschrieben haben.",
+       "next": "end_schlecht",
+       "points": -30
+      },
+      {
+       "text": "Grenzen setzt allein die unverbindliche Preisempfehlung des Herstellers.",
+       "next": "end_schlecht",
+       "points": -30
+      }
+     ]
+    },
+    "end_gut": {
+     "end": "Sie haben erklärt, dass die Parteien die Vertragsinhalte frei vereinbaren und dabei an gesetzliche Schranken wie § 138 BGB gebunden sind.",
+     "good": true
+    },
+    "end_schlecht": {
+     "end": "Das Gesetz schreibt Art, Menge, Qualität, Preis sowie Zahlungs- und Lieferbedingungen nicht vor. Beide Parteien vereinbaren sie im Rahmen der gesetzlichen Schranken.",
+     "good": false
+    }
+   }
+  },
+  {
+   "number": "1.6",
+   "type": "fehlerdetektiv",
+   "anchor": "aufgabe-1-6",
+   "title": "E-Mail des Kundenservice zum Zahlungsort",
+   "instructions": "Lesen Sie die E-Mail und markieren Sie die Sätze, die fachlich falsch sind. Danach klicken Sie auf „Prüfen“ und lesen die Erklärungen.",
+   "fall": {
+    "title": "Kühl-Gefrier-Kombination für die neue Küche",
+    "paragraphs": [
+     "Mira Hofmann lebt in Freiburg im Breisgau und richtet ihre Küche neu ein. Im Fachmarkt der Müller Haushaltsgeräte GmbH in Emmendingen entscheidet sie sich für eine Kühl-Gefrier-Kombination, die sie für ihren privaten Haushalt nutzen möchte. Die Müller Haushaltsgeräte GmbH verkauft Haushaltsgeräte im Rahmen ihres Geschäftsbetriebs.",
+     "Am 28.11.2026 schließen beide den Kaufvertrag ab, dessen Angaben der Steckbrief zeigt. Zum Ort der Übergabe des Geräts und zum Ort der Zahlung enthält der Vertrag keine Regelung."
+    ]
+   },
+   "document": {
+    "title": "E-Mail des Kundenservice der Müller Haushaltsgeräte GmbH an Frau Hofmann"
+   },
+   "sentences": [
+    {
+     "text": "Sehr geehrte Frau Hofmann, vielen Dank für Ihre Rückfrage, wo Sie den Kaufpreis für Ihre Kühl-Gefrier-Kombination zu zahlen haben."
+    },
+    {
+     "text": "Im Kaufvertrag haben wir keinen Zahlungsort festgelegt, deshalb gilt die gesetzliche Regel des § 269 BGB."
+    },
+    {
+     "text": "Danach ist für die Zahlung der Sitz des Gläubigers maßgeblich, also unser Sitz in Emmendingen.",
+     "wrong": true,
+     "explanation": "Maßgeblich ist der Wohnsitz des Schuldners. Schuldnerin der Zahlung ist Frau Hofmann, also gilt Freiburg."
+    },
+    {
+     "text": "Geldschulden gelten als Schickschulden, Sie lassen uns den Betrag also zukommen, zum Beispiel per Überweisung."
+    },
+    {
+     "text": "Eine Schickschuld liegt vor, wenn wir als Gläubiger das Geld bei Ihnen abholen müssen.",
+     "wrong": true,
+     "explanation": "Bei einer Schickschuld schickt der Schuldner die Leistung an den Gläubiger. Das Abholen durch den Gläubiger kennzeichnet die Holschuld."
+    },
+    {
+     "text": "Diese gesetzliche Regel gilt zwingend, eine abweichende Vereinbarung zum Zahlungsort wäre unwirksam.",
+     "wrong": true,
+     "explanation": "Der Leistungsort ist vertraglich frei vereinbar. Die gesetzliche Regel gilt nur, wenn die Parteien nichts anderes bestimmt haben."
+    },
+    {
+     "text": "Bei weiteren Fragen zu Ihrem Kaufvertrag melden Sie sich gern bei uns."
+    }
+   ]
+  }
+ ]
+}</script>
+
+<!-- Feste Vorlage für alle interaktiven Formate (dashboard/core/exercise.js: INTERACTIVE_TEMPLATE_TYPES) -->
+<script>
+(function () {
+  'use strict';
+  var data = JSON.parse(document.getElementById('daten').textContent);
+  var app = document.getElementById('app');
+
+  function el(tag, attrs, children) {
+    var node = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (key) {
+      if (key === 'text') node.textContent = attrs[key];
+      else if (key === 'class') node.className = attrs[key];
+      else node.setAttribute(key, attrs[key]);
+    });
+    (children || []).forEach(function (child) { if (child) node.appendChild(typeof child === 'string' ? document.createTextNode(child) : child); });
+    return node;
+  }
+  function button(cls, text, onClick) {
+    var b = el('button', { type: 'button', class: cls, text: text });
+    if (onClick) b.addEventListener('click', onClick);
+    return b;
+  }
+  function shuffle(list) {
+    var copy = list.slice();
+    for (var i = copy.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = copy[i]; copy[i] = copy[j]; copy[j] = t; }
+    return copy;
+  }
+  function fmt(value, decimals) {
+    return Number(value).toLocaleString('de-DE', { minimumFractionDigits: decimals || 0, maximumFractionDigits: decimals == null ? 2 : decimals });
+  }
+  // Liest deutsche Zahlen wie 1.200,50 oder 7.000.001.
+  function parseNumber(text) {
+    var s = String(text || '').replace(/\s|€|%|EUR/gi, '');
+    if (s.indexOf(',') >= 0) s = s.replace(/\./g, '').replace(',', '.');
+    else if (/^-?\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+    return s === '' ? NaN : Number(s);
+  }
+  function feedback(kind, title, body) {
+    var box = el('div', { class: 'feedback ' + kind }, [el('strong', { text: title })]);
+    if (body) box.appendChild(typeof body === 'string' ? el('span', { text: body }) : body);
+    return box;
+  }
+  function list(items) { return el('ul', {}, items.map(function (t) { return el('li', { text: t }); })); }
+
+  var TYPE_LABEL = {
+    selbstpruefer: 'Selbstprüfer', zuordnung: 'Zuordnung', matrix: 'Ankreuzmatrix', fehlerdetektiv: 'Fehlerdetektiv',
+    rechnen: 'Rechentrainer', zeitstrahl: 'Zeitstrahl', reihenfolge: 'Reihenfolge', codeschloss: 'Code-Schloss',
+    gespraech: 'Beratungsgespräch', marktdiagramm: 'Marktdiagramm'
+  };
+  var RENDER = {
+    selbstpruefer: selbstpruefer, zuordnung: zuordnung, matrix: matrix, fehlerdetektiv: fehlerdetektiv, rechnen: rechnen,
+    zeitstrahl: zeitstrahl, reihenfolge: reihenfolge, codeschloss: codeschloss, gespraech: gespraech, marktdiagramm: marktdiagramm
+  };
+
+  document.title = data.title + ' | Interaktive Aufgaben';
+  app.appendChild(el('header', { class: 'page' }, [
+    el('div', { class: 'meta', text: data.meta }),
+    el('h1', { text: data.title }),
+    el('p', { text: data.intro })
+  ]));
+
+  var shownFalls = {};
+  data.tasks.forEach(function (task) {
+    var body = el('div');
+    var live = el('div', { class: 'sr', 'aria-live': 'polite' });
+    var fall = null;
+    if (task.fall && task.fall.paragraphs && task.fall.paragraphs.length) {
+      // Aufgeklappt nur bei der ersten Aufgabe eines Falls, danach mit einem Klick zu öffnen.
+      var key = task.fall.title + '|' + task.fall.paragraphs[0];
+      fall = el('details', shownFalls[key] ? { class: 'fall' } : { class: 'fall', open: '' }, [
+        el('summary', { text: 'Fall' + (task.fall.title ? ': ' + task.fall.title : '') }),
+        el('div', { class: 'fall-text' }, task.fall.paragraphs.map(function (p) { return el('p', { text: p }); }))
+      ]);
+      shownFalls[key] = true;
+    }
+    app.appendChild(el('section', { class: 'task', id: task.anchor, 'aria-labelledby': task.anchor + '-titel' }, [
+      el('div', { class: 'task-head' }, [el('h2', { id: task.anchor + '-titel', text: 'Aufgabe ' + task.number + ': ' + task.title }), el('span', { class: 'badge', text: TYPE_LABEL[task.type] })]),
+      fall,
+      el('p', { class: 'instructions', text: task.instructions }),
+      body, live
+    ]));
+    RENDER[task.type](task, body, live);
+  });
+
+  /* ---------- Selbstprüfer: Antwort, optional Begründung ---------- */
+  function selbstpruefer(task, box, live) {
+    var state;
+    function start() {
+      state = { index: 0, answers: [], order: task.questions.map(function (q) { return { options: shuffle(q.options), reasons: q.reasons ? shuffle(q.reasons) : null }; }), pick: {} };
+      render();
+    }
+    function correctOf(items) { return items.filter(function (o) { return o.correct; })[0]; }
+    function dots() {
+      return el('div', { class: 'dots', 'aria-hidden': 'true' }, task.questions.map(function (q, i) {
+        var a = state.answers[i];
+        return el('span', { class: 'dot' + (a ? (a.correct ? ' ok' : ' bad') : i === state.index ? ' now' : '') });
+      }));
+    }
+    function optionList(items, chosen, done, onPick) {
+      var wrap = el('div', { class: 'options', role: 'group' });
+      items.forEach(function (option, i) {
+        var cls = 'option';
+        if (done) cls += option === chosen ? (option.correct ? ' chosen-ok' : ' chosen-bad') : (option.correct ? ' reveal-ok' : '');
+        else if (option === chosen) cls += ' selected';
+        var b = el('button', { type: 'button', class: cls }, [el('span', { class: 'key', text: String.fromCharCode(65 + i) }), el('span', { text: option.text })]);
+        if (done) b.disabled = true; else b.addEventListener('click', function () { onPick(option); });
+        wrap.appendChild(b);
+      });
+      return wrap;
+    }
+    function render() {
+      box.innerHTML = '';
+      if (state.index >= task.questions.length) return finish();
+      var q = task.questions[state.index], order = state.order[state.index], answer = state.answers[state.index], pick = state.pick;
+      var done = Boolean(answer);
+      box.appendChild(el('div', { class: 'progress' }, [dots(), el('span', { text: 'Frage ' + (state.index + 1) + ' von ' + task.questions.length })]));
+      box.appendChild(el('p', { class: 'question', text: q.question }));
+      if (q.reasons) box.appendChild(el('p', { class: 'step-label', text: '1. Ihre Antwort' }));
+      // Ohne Begründung zählt die Antwort sofort, mit Begründung erst nach deren Wahl.
+      box.appendChild(optionList(order.options, done ? answer.option : pick.option, done, function (o) { pick.option = o; if (q.reasons) render(); else choose(); }));
+      if (q.reasons) {
+        var open = Boolean(pick.option) || done;
+        box.appendChild(el('p', { class: 'step-label' + (open ? '' : ' off'), text: '2. Ihre Begründung' }));
+        if (open) box.appendChild(optionList(order.reasons, done ? answer.reason : pick.reason, done, function (o) { pick.reason = o; choose(); }));
+      }
+      if (done) {
+        var right = answer.correct;
+        var rightOption = correctOf(q.options);
+        var text = answer.option.explanation;
+        if (!answer.option.correct) text += ' Richtig ist: „' + rightOption.text + '“ ' + rightOption.explanation;
+        if (q.reasons) {
+          var rightReason = correctOf(q.reasons);
+          if (!answer.reason.correct) text += ' Die passende Begründung lautet: „' + rightReason.text + '“' + (rightReason.explanation ? ' ' + rightReason.explanation : '');
+        }
+        var title = right ? (q.reasons ? 'Richtig, Antwort und Begründung stimmen.' : 'Richtig.')
+          : (q.reasons && answer.option.correct ? 'Die Antwort stimmt, die Begründung aber nicht.' : 'Nicht richtig.');
+        box.appendChild(feedback(right ? 'ok' : 'bad', title, text));
+        var next = button('btn', state.index + 1 < task.questions.length ? 'Nächste Frage' : 'Ergebnis anzeigen', function () { state.index += 1; state.pick = {}; render(); });
+        box.appendChild(el('div', { class: 'actions' }, [next]));
+        next.focus();
+      }
+    }
+    function choose() {
+      var q = task.questions[state.index], pick = state.pick;
+      var correct = pick.option.correct && (!q.reasons || pick.reason.correct);
+      state.answers[state.index] = { option: pick.option, reason: pick.reason, correct: correct };
+      live.textContent = correct ? 'Richtig.' : 'Nicht richtig.';
+      render();
+    }
+    function finish() {
+      var right = state.answers.filter(function (a) { return a.correct; }).length;
+      var wrong = task.questions.map(function (q, i) { return { q: q, a: state.answers[i] }; }).filter(function (x) { return !x.a.correct; });
+      var result = el('div', { class: 'result' }, [
+        el('div', { class: 'progress' }, [dots()]),
+        el('div', { class: 'score', text: right + ' von ' + task.questions.length + ' richtig' }),
+        el('p', { text: right === task.questions.length ? task.finish.allRight : task.finish.notAllRight })
+      ]);
+      if (wrong.length) {
+        result.appendChild(el('strong', { text: 'Das sollten Sie sich noch einmal ansehen:' }));
+        result.appendChild(el('ul', { class: 'review' }, wrong.map(function (x) {
+          var correct = correctOf(x.q.options);
+          var end = /[.!?]$/.test(correct.text) ? '“ ' : '“. ';
+          return el('li', {}, [el('strong', { text: x.q.question + ' ' }), el('span', { text: 'Richtig: „' + correct.text + end + correct.explanation })]);
+        })));
+      }
+      box.appendChild(result);
+      box.appendChild(el('div', { class: 'actions' }, [button('btn secondary', 'Neu starten', start)]));
+      live.textContent = right + ' von ' + task.questions.length + ' richtig.';
+    }
+    start();
+  }
+
+  /* ---------- Zuordnung (ältere Übungen) ---------- */
+  function zuordnung(task, box, live) {
+    var place, selected, checked, items;
+    function start() { items = shuffle(task.items); place = new Map(); selected = null; checked = false; render(); }
+    function itemNode(item) {
+      var cls = 'item' + (selected === item ? ' selected' : '');
+      var children = [];
+      if (checked) {
+        var ok = place.get(item) === item.category;
+        cls += ok ? ' ok' : ' bad';
+        children.push(el('span', { class: 'mark', text: ok ? '✓' : '✗' }));
+      }
+      children.push(el('span', { text: item.text }));
+      if (checked && place.get(item) !== item.category) children.push(el('span', { class: 'why', text: item.explanation }));
+      var node = el('div', { class: cls, tabindex: '0', role: 'button', draggable: checked ? 'false' : 'true', 'aria-pressed': String(selected === item) }, children);
+      if (!checked) {
+        node.addEventListener('click', function (event) { event.stopPropagation(); selected = selected === item ? null : item; render(); });
+        node.addEventListener('keydown', function (event) { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); node.click(); } });
+        node.addEventListener('dragstart', function (event) { selected = item; event.dataTransfer.setData('text/plain', 'x'); });
+      }
+      return node;
+    }
+    function dropTarget(node, categoryId) {
+      if (checked) return;
+      node.addEventListener('click', function () { if (selected) move(selected, categoryId); });
+      node.addEventListener('keydown', function (event) { if ((event.key === 'Enter' || event.key === ' ') && selected) { event.preventDefault(); move(selected, categoryId); } });
+      node.addEventListener('dragover', function (event) { event.preventDefault(); node.classList.add('over'); });
+      node.addEventListener('dragleave', function () { node.classList.remove('over'); });
+      node.addEventListener('drop', function (event) { event.preventDefault(); if (selected) move(selected, categoryId); });
+    }
+    function move(item, categoryId) {
+      if (categoryId) place.set(item, categoryId); else place.delete(item);
+      selected = null;
+      live.textContent = categoryId ? 'Zugeordnet.' : 'Zurück in die Auswahl gelegt.';
+      render();
+    }
+    function render() {
+      box.innerHTML = '';
+      var pool = el('div', { class: 'pool', 'aria-label': 'Noch nicht zugeordnete Aussagen', tabindex: selected ? '0' : '-1' }, items.filter(function (item) { return !place.has(item); }).map(itemNode));
+      dropTarget(pool, null);
+      box.appendChild(pool);
+      box.appendChild(el('div', { class: 'zones' }, task.categories.map(function (category) {
+        var zone = el('div', { class: 'zone' + (selected ? ' can-drop' : ''), tabindex: selected ? '0' : '-1', 'aria-label': 'Feld ' + category.label }, [el('h3', { text: category.label })].concat(
+          items.filter(function (item) { return place.get(item) === category.id; }).map(itemNode)));
+        dropTarget(zone, category.id);
+        return zone;
+      })));
+      var actions = el('div', { class: 'actions' });
+      if (checked) {
+        var right = items.filter(function (item) { return place.get(item) === item.category; }).length;
+        box.appendChild(el('div', { class: 'result', style: 'margin-top:14px' }, [
+          el('div', { class: 'score', text: right + ' von ' + items.length + ' richtig' }),
+          el('p', { text: right === items.length ? 'Alle Aussagen sind richtig zugeordnet.' : 'Bei den rot markierten Aussagen steht die Erklärung direkt darunter.' })
+        ]));
+        actions.appendChild(button('btn secondary', 'Neu starten', start));
+        live.textContent = right + ' von ' + items.length + ' richtig.';
+      } else {
+        var check = button('btn', 'Prüfen', function () { checked = true; render(); });
+        check.disabled = place.size < items.length;
+        check.title = check.disabled ? 'Ordnen Sie zuerst alle Aussagen zu.' : '';
+        actions.appendChild(check); actions.appendChild(button('btn secondary', 'Zurücksetzen', start));
+      }
+      box.appendChild(actions);
+    }
+    start();
+  }
+
+  /* ---------- Ankreuzmatrix: mehrere Kreuze pro Zeile möglich ---------- */
+  function matrix(task, box, live) {
+    var rows, checked;
+    function start() { rows = shuffle(task.rows); checked = false; render(); }
+    function render() {
+      box.innerHTML = '';
+      var table = el('table', { class: 'matrix' });
+      table.appendChild(el('tr', {}, [el('th', { text: 'Aussage' })].concat(task.columns.map(function (c) { return el('th', { text: c.label }); }))));
+      var right = 0;
+      rows.forEach(function (row) {
+        var tr = el('tr');
+        var first = el('td', {}, [el('span', { text: row.text })]);
+        tr.appendChild(first);
+        var ok = true;
+        task.columns.forEach(function (c) {
+          var input = el('input', { type: 'checkbox', 'aria-label': row.text + ': ' + c.label });
+          input.checked = Boolean(row._chosen && row._chosen[c.id]);
+          var should = row.correct.indexOf(c.id) >= 0;
+          if (checked) { input.disabled = true; if (input.checked !== should) ok = false; }
+          else input.addEventListener('change', function () { row._chosen = row._chosen || {}; row._chosen[c.id] = input.checked; });
+          tr.appendChild(el('td', { class: 'c' }, [input]));
+        });
+        if (checked) {
+          tr.className = ok ? 'ok' : 'bad';
+          if (ok) right += 1;
+          else first.appendChild(el('span', { class: 'why', text: row.explanation + ' Richtig: ' + task.columns.filter(function (c) { return row.correct.indexOf(c.id) >= 0; }).map(function (c) { return c.label; }).join(', ') + '.' }));
+        }
+        table.appendChild(tr);
+      });
+      box.appendChild(el('p', { class: 'instructions', text: 'In einer Zeile können mehrere Kreuze richtig sein. Eine Zeile zählt nur, wenn alle Kreuze stimmen.' }));
+      box.appendChild(el('div', { class: 'matrix-wrap' }, [table]));
+      var actions = el('div', { class: 'actions' });
+      if (checked) {
+        box.appendChild(feedback(right === rows.length ? 'ok' : 'bad', right + ' von ' + rows.length + ' Zeilen vollständig richtig.', right === rows.length ? '' : 'Bei den roten Zeilen steht die Erklärung direkt in der Aussage.'));
+        actions.appendChild(button('btn secondary', 'Neu starten', function () { rows.forEach(function (r) { delete r._chosen; }); start(); }));
+        live.textContent = right + ' von ' + rows.length + ' Zeilen richtig.';
+      } else {
+        actions.appendChild(button('btn', 'Prüfen', function () { checked = true; render(); }));
+        actions.appendChild(button('btn secondary', 'Zurücksetzen', function () { rows.forEach(function (r) { delete r._chosen; }); render(); }));
+      }
+      box.appendChild(actions);
+    }
+    start();
+  }
+
+  /* ---------- Fehlerdetektiv ---------- */
+  function fehlerdetektiv(task, box, live) {
+    var wrongCount = task.sentences.filter(function (s) { return s.wrong; }).length;
+    var chosen, checked;
+    function start() { chosen = []; checked = false; render(); }
+    function render() {
+      box.innerHTML = '';
+      box.appendChild(el('p', {}, ['In diesem Text stecken ', el('span', { class: 'count', text: wrongCount + ' fachliche Fehler' }), '. Klicken Sie die falschen Sätze an. Markiert: ', el('span', { class: 'count', text: chosen.length + ' von ' + wrongCount })]));
+      var body = el('div', { class: 'doc-body' });
+      task.sentences.forEach(function (s, i) {
+        var cls = 'satz';
+        var on = chosen.indexOf(i) >= 0;
+        if (checked) cls += s.wrong && on ? ' richtig' : on ? ' falsch' : s.wrong ? ' verpasst' : '';
+        else if (on) cls += ' mark';
+        var span = el('span', { class: cls, tabindex: checked ? '-1' : '0', role: 'button', 'aria-pressed': String(on), text: s.text });
+        if (!checked) {
+          span.addEventListener('click', function () {
+            if (on) chosen.splice(chosen.indexOf(i), 1); else if (chosen.length < wrongCount) chosen.push(i);
+            render();
+          });
+          span.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); span.click(); } });
+        }
+        body.appendChild(span); body.appendChild(document.createTextNode(' '));
+      });
+      box.appendChild(el('div', { class: 'doc' }, [el('div', { class: 'doc-head', text: task.document.title }), body]));
+      var actions = el('div', { class: 'actions' });
+      if (checked) {
+        var found = task.sentences.filter(function (s, i) { return s.wrong && chosen.indexOf(i) >= 0; }).length;
+        box.appendChild(feedback(found === wrongCount ? 'ok' : 'bad', found + ' von ' + wrongCount + ' Fehlern gefunden.',
+          list(task.sentences.filter(function (s) { return s.wrong; }).map(function (s) { return '„' + s.text + '“ ' + s.explanation; }))));
+        actions.appendChild(button('btn secondary', 'Neu starten', start));
+        live.textContent = found + ' von ' + wrongCount + ' Fehlern gefunden.';
+      } else {
+        var check = button('btn', 'Prüfen', function () { checked = true; render(); });
+        check.disabled = chosen.length !== wrongCount;
+        actions.appendChild(check);
+      }
+      box.appendChild(actions);
+    }
+    start();
+  }
+
+  /* ---------- Rechentrainer mit gestuften Tipps und optionalem Regler ---------- */
+  // Rechnet Formeln aus Zahlen, v, + - * / und Klammern. Andere Zeichen sind nicht erlaubt.
+  function evaluate(formula, v) {
+    var tokens = String(formula).match(/\d+(?:\.\d+)?|v|[-+*/()]/g) || [], pos = 0;
+    function peek() { return tokens[pos]; }
+    function expr() { var x = term(); while (peek() === '+' || peek() === '-') { var op = tokens[pos++]; var y = term(); x = op === '+' ? x + y : x - y; } return x; }
+    function term() { var x = factor(); while (peek() === '*' || peek() === '/') { var op = tokens[pos++]; var y = factor(); x = op === '*' ? x * y : x / y; } return x; }
+    function factor() { var t = tokens[pos++]; if (t === '-') return -factor(); if (t === '(') { var x = expr(); pos++; return x; } return t === 'v' ? v : Number(t); }
+    return expr();
+  }
+  function rechnen(task, box, live) {
+    var tries;
+    function start() { tries = task.fields.map(function () { return 0; }); render(); }
+    function render() {
+      box.innerHTML = '';
+      if (task.given) box.appendChild(el('p', { text: task.given }));
+      if (task.slider) box.appendChild(slider(task.slider));
+      var inputs = [];
+      var fields = el('div', { class: 'fields' }, task.fields.map(function (f, i) {
+        var id = task.anchor + '-f' + i;
+        var input = el('input', { id: id, inputmode: 'decimal', autocomplete: 'off' });
+        inputs.push(input);
+        return el('div', { class: 'field-row' }, [el('label', { for: id, text: f.label }), input, el('span', { class: 'unit', text: f.unit || '' })]);
+      }));
+      box.appendChild(fields);
+      var out = el('div');
+      var check = button('btn', 'Prüfen', function () {
+        out.innerHTML = '';
+        var all = true;
+        task.fields.forEach(function (f, i) {
+          var input = inputs[i];
+          if (input.disabled) return;
+          var value = parseNumber(input.value);
+          if (Math.abs(value - f.value) <= (f.tolerance == null ? 0.01 : f.tolerance)) { input.className = 'ok'; input.disabled = true; return; }
+          all = false; input.className = 'bad'; tries[i] += 1;
+          var t = tries[i];
+          out.appendChild(t <= f.hints.length ? feedback('info', f.label + ': Tipp ' + t, f.hints[t - 1]) : feedback('bad', f.label + ': Rechenweg', f.solution));
+        });
+        if (all) { out.appendChild(feedback('ok', 'Alle Werte stimmen.', task.successText || '')); check.disabled = true; live.textContent = 'Alle Werte stimmen.'; }
+      });
+      box.appendChild(out);
+      box.appendChild(el('div', { class: 'actions' }, [check, button('btn secondary', 'Neu starten', start)]));
+    }
+    start();
+  }
+  function slider(s) {
+    var wrap = el('div', { class: 'slider-box' });
+    var id = 'r' + Math.random().toString(36).slice(2);
+    var label = el('label', { for: id });
+    var range = el('input', { id: id, type: 'range', min: s.min, max: s.max, step: s.step, value: s.start });
+    var outs = el('div', { class: 'slider-out' });
+    var meter = null, fill = null, status = null;
+    if (s.rule) {
+      fill = el('div', { class: 'fill' });
+      meter = el('div', { class: 'meter' }, [fill, el('div', { class: 'limit', style: 'left:' + (s.rule.limit / s.rule.max * 100) + '%' })]);
+      status = el('div', { class: 'rule-status' });
+    }
+    function update() {
+      var v = Number(range.value);
+      label.textContent = s.label + ': ' + fmt(v) + (s.unit ? ' ' + s.unit : '');
+      outs.innerHTML = '';
+      var values = (s.outputs || []).map(function (o) {
+        var x = evaluate(o.formula, v);
+        outs.appendChild(el('div', {}, [el('span', { text: o.label }), el('b', { text: fmt(x, o.decimals == null ? 2 : o.decimals) + (o.unit ? ' ' + o.unit : '') })]));
+        return x;
+      });
+      if (s.rule) {
+        var x = values[s.rule.output || 0];
+        fill.style.width = Math.max(0, Math.min(100, x / s.rule.max * 100)) + '%';
+        var above = x > s.rule.limit;
+        status.textContent = above ? s.rule.aboveText : s.rule.belowText;
+        status.style.color = above ? 'var(--ok)' : 'var(--bad)';
+      }
+    }
+    range.addEventListener('input', update);
+    wrap.appendChild(label); wrap.appendChild(range); wrap.appendChild(outs);
+    if (meter) { wrap.appendChild(meter); wrap.appendChild(status); }
+    update();
+    return wrap;
+  }
+
+  /* ---------- Zeitstrahl ---------- */
+  function zeitstrahl(task, box, live) {
+    var placed, selected, checked, events;
+    function start() { placed = {}; selected = null; checked = false; events = shuffle(task.points.map(function (p, i) { return { text: p.event, index: i }; })); render(); }
+    function used(ev) { return Object.keys(placed).some(function (k) { return placed[k] === ev; }); }
+    function render() {
+      box.innerHTML = '';
+      box.appendChild(el('p', { class: 'instructions', text: 'Tippen Sie ein Ereignis an und danach den Zeitpunkt, zu dem es gehört.' }));
+      var chips = el('div', { class: 'chips' });
+      events.forEach(function (ev) {
+        var b = button('chip' + (selected === ev ? ' selected' : ''), ev.text, function () { selected = selected === ev ? null : ev; render(); });
+        b.disabled = checked || used(ev);
+        chips.appendChild(b);
+      });
+      box.appendChild(chips);
+      var line = el('div', { class: 'timeline', style: '--n:' + task.points.length });
+      task.points.forEach(function (p, i) {
+        var ev = placed[i];
+        var slot = el('div', { class: 'slot' + (selected && !checked ? ' can-drop' : ''), tabindex: '0', role: 'button', 'aria-label': 'Zeitpunkt ' + p.label }, [el('span', { class: 'when', text: p.label })]);
+        if (ev) {
+          slot.appendChild(el('span', { text: ev.text }));
+          if (checked) slot.className = 'slot ' + (ev.index === i ? 'ok' : 'bad');
+        }
+        if (!checked) {
+          slot.addEventListener('click', function () { if (selected) { Object.keys(placed).forEach(function (k) { if (placed[k] === selected) delete placed[k]; }); placed[i] = selected; selected = null; } else delete placed[i]; render(); });
+          slot.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); slot.click(); } });
+        }
+        line.appendChild(slot);
+      });
+      box.appendChild(line);
+      var actions = el('div', { class: 'actions' });
+      if (checked) {
+        var right = task.points.filter(function (p, i) { return placed[i] && placed[i].index === i; }).length;
+        box.appendChild(feedback(right === task.points.length ? 'ok' : 'bad', right + ' von ' + task.points.length + ' richtig.',
+          list(task.points.map(function (p) { return p.label + ': ' + p.event + '. ' + p.explanation; }))));
+        actions.appendChild(button('btn secondary', 'Neu starten', start));
+        live.textContent = right + ' von ' + task.points.length + ' richtig.';
+      } else {
+        var check = button('btn', 'Prüfen', function () { checked = true; render(); });
+        check.disabled = Object.keys(placed).length < task.points.length;
+        actions.appendChild(check); actions.appendChild(button('btn secondary', 'Zurücksetzen', start));
+      }
+      box.appendChild(actions);
+    }
+    start();
+  }
+
+  /* ---------- Reihenfolge ---------- */
+  function reihenfolge(task, box, live) {
+    var order, items, checked;
+    function start() { order = []; checked = false; items = shuffle(task.steps.map(function (s, i) { return { text: s.text, index: i }; })); render(); }
+    function render() {
+      box.innerHTML = '';
+      box.appendChild(el('p', { class: 'instructions', text: 'Tippen Sie die Schritte in der richtigen Reihenfolge an. Ein zweites Antippen nimmt die Nummer wieder weg.' }));
+      var wrap = el('div', { class: 'steps' });
+      items.forEach(function (it) {
+        var pos = order.indexOf(it);
+        var cls = 'step' + (pos >= 0 ? ' set' : '');
+        if (checked) cls += pos === it.index ? ' ok' : ' bad';
+        var b = el('button', { type: 'button', class: cls }, [el('span', { class: 'n', text: pos >= 0 ? String(pos + 1) : '' }), el('span', { text: it.text })]);
+        if (checked) b.disabled = true;
+        else b.addEventListener('click', function () { if (pos >= 0) order.splice(pos, 1); else order.push(it); render(); });
+        wrap.appendChild(b);
+      });
+      box.appendChild(wrap);
+      var actions = el('div', { class: 'actions' });
+      if (checked) {
+        var right = order.filter(function (it, p) { return it.index === p; }).length;
+        box.appendChild(feedback(right === items.length ? 'ok' : 'bad', right + ' von ' + items.length + ' Schritten stehen an der richtigen Stelle.',
+          el('div', {}, [el('ol', {}, task.steps.map(function (s) { return el('li', { text: s.text + (s.explanation ? ' ' + s.explanation : '') }); }))].concat(task.finish ? [el('p', { text: task.finish })] : []))));
+        actions.appendChild(button('btn secondary', 'Neu starten', start));
+        live.textContent = right + ' von ' + items.length + ' richtig.';
+      } else {
+        var check = button('btn', 'Prüfen', function () { checked = true; render(); });
+        check.disabled = order.length < items.length;
+        actions.appendChild(check);
+      }
+      box.appendChild(actions);
+    }
+    start();
+  }
+
+  /* ---------- Code-Schloss ---------- */
+  function codeschloss(task, box, live) {
+    var fails = 0;
+    var riddles = el('ol', { class: 'riddles' }, task.riddles.map(function (r, i) { return el('li', {}, [el('b', { text: 'Ziffer ' + (i + 1) + ': ' }), r.question]); }));
+    var inputs = task.riddles.map(function (r, i) {
+      var input = el('input', { maxlength: '1', inputmode: 'numeric', 'aria-label': 'Ziffer ' + (i + 1) });
+      input.addEventListener('input', function () { input.value = input.value.replace(/\D/g, ''); if (input.value && inputs[i + 1]) inputs[i + 1].focus(); });
+      return input;
+    });
+    var icon = el('div', { class: 'icon', text: '🔒' });
+    var msg = el('div', { class: 'lock-msg', 'aria-live': 'polite' });
+    var after = el('div');
+    var open = button('btn', 'Öffnen', function () {
+      var wrongAt = task.riddles.findIndex(function (r, i) { return String(r.answer) !== inputs[i].value; });
+      if (wrongAt < 0) {
+        lock.classList.add('open'); icon.textContent = '🔓'; msg.textContent = 'Geöffnet! Alle Ziffern stimmen.'; open.disabled = true;
+        inputs.forEach(function (x) { x.disabled = true; });
+        after.appendChild(feedback('ok', task.successText || 'Geschafft.', list(task.riddles.map(function (r, i) { return 'Ziffer ' + (i + 1) + ': ' + r.answer + '. ' + r.explanation; }))));
+        live.textContent = 'Schloss geöffnet.';
+        return;
+      }
+      fails += 1;
+      msg.textContent = fails < 3 ? 'Das Schloss bleibt zu. Mindestens eine Ziffer ist falsch.' : 'Das Schloss bleibt zu. Prüfen Sie Ziffer ' + (wrongAt + 1) + ' noch einmal.';
+    });
+    var lock = el('div', { class: 'lock' }, [icon, el('div', { class: 'digits' }, inputs), open, msg]);
+    box.appendChild(el('div', { class: 'lock-grid' }, [riddles, lock]));
+    box.appendChild(after);
+  }
+
+  /* ---------- Beratungsgespräch mit Entscheidungen ---------- */
+  function gespraech(task, box, live) {
+    var mood, dialog, choices, bar;
+    function start() {
+      mood = 50; box.innerHTML = '';
+      box.appendChild(el('p', { class: 'role', text: task.role }));
+      bar = el('i', { style: 'width:50%' });
+      box.appendChild(el('div', { class: 'mood' }, [el('span', { text: task.partner + ' zufrieden' }), el('div', { class: 'bar' }, [bar])]));
+      dialog = el('div', { class: 'dialog' }); choices = el('div', { class: 'options', style: 'margin-top:12px' });
+      box.appendChild(dialog); box.appendChild(choices);
+      step(task.start);
+    }
+    function say(cls, who, text) { dialog.appendChild(el('div', { class: 'bubble ' + cls }, [el('span', { class: 'who', text: who }), text])); }
+    function step(id) {
+      var node = task.nodes[id];
+      if (node.say) say('them', task.partner, node.say);
+      choices.innerHTML = '';
+      if (node.end) {
+        choices.appendChild(feedback(node.good ? 'ok' : 'bad', node.good ? 'Gut beraten.' : 'Das Gespräch ist nicht gut gelaufen.', node.end));
+        choices.appendChild(el('div', { class: 'actions' }, [button('btn secondary', 'Noch einmal', start)]));
+        live.textContent = node.good ? 'Gespräch gut beendet.' : 'Gespräch nicht gut beendet.';
+        return;
+      }
+      shuffle(node.options).forEach(function (o) {
+        choices.appendChild(el('button', { type: 'button', class: 'option' }, [el('span', { text: o.text })]));
+        choices.lastChild.addEventListener('click', function () {
+          say('me', 'Sie', o.text);
+          mood = Math.max(0, Math.min(100, mood + (Number(o.points) || 0)));
+          bar.style.width = mood + '%';
+          step(o.next);
+        });
+      });
+    }
+    start();
+  }
+
+  /* ---------- Marktdiagramm: Angebot und Nachfrage ---------- */
+  function marktdiagramm(task, box, live) {
+    var A = task.demand.a, B = task.demand.b, C = task.supply.c, D = task.supply.d;
+    var XMAX = task.axes.xMax, PMAX = task.axes.pMax;
+    var W = 460, H = 380, L = 48, R = 16, T = 16, BOT = 42;
+    var span = A - C;
+    var step = niceStep(span / 16);
+    function niceStep(x) { var e = Math.pow(10, Math.floor(Math.log10(x))); var m = x / e; return (m < 1.5 ? 1 : m < 3.5 ? 2.5 : m < 7.5 ? 5 : 10) * e; }
+    function sx(x) { return L + x / XMAX * (W - L - R); }
+    function sy(p) { return H - BOT - p / PMAX * (H - T - BOT); }
+    function s(tag, a) { var n = document.createElementNS('http://www.w3.org/2000/svg', tag); Object.keys(a).forEach(function (k) { n.setAttribute(k, a[k]); }); return n; }
+    function calc(st) {
+      var a = A + st.nachfrage, c = C + st.angebot + st.steuer - st.subvention;
+      var x = Math.max(0, (a - c) / (B + D)), p = a - B * x;
+      var r = { a: a, c: c, x: x, p: p, q: x, pc: p, binding: false };
+      if ((st.mode === 'hoechstpreis' && st.preis < p) || (st.mode === 'mindestpreis' && st.preis > p)) {
+        r.binding = true; r.xd = Math.max(0, (a - st.preis) / B); r.xs = Math.max(0, (st.preis - c) / D); r.q = Math.min(r.xd, r.xs); r.pc = st.preis;
+      }
+      var pr = r.pc - st.steuer + st.subvention;           // Preis, den die Anbieter erhalten
+      var costTop = C + st.angebot;                          // Angebotskurve ohne Steuer und Subvention
+      r.pr = pr;
+      r.kr = r.binding && st.mode === 'hoechstpreis' ? r.q * (a - r.pc) - 0.5 * B * r.q * r.q : 0.5 * r.q * (a - r.pc);
+      r.prr = r.binding && st.mode === 'mindestpreis' ? r.q * (pr - costTop) - 0.5 * D * r.q * r.q : 0.5 * r.q * (pr - costTop);
+      r.staat = (st.steuer - st.subvention) * r.q;
+      r.w = r.kr + r.prr + r.staat;
+      return r;
+    }
+    function draw(svg, st, opt) {
+      opt = opt || {};
+      svg.innerHTML = '';
+      var r = calc(st);
+      var pStep = niceStep(PMAX / 7), xStep = niceStep(XMAX / 6);
+      for (var p = 0; p <= PMAX + 1e-9; p += pStep) {
+        svg.appendChild(s('line', { x1: L, x2: W - R, y1: sy(p), y2: sy(p), stroke: '#eef1f5' }));
+        var tp = s('text', { x: L - 8, y: sy(p) + 4, 'text-anchor': 'end', 'font-size': 11, fill: '#5d6b7a' }); tp.textContent = fmt(p); svg.appendChild(tp);
+      }
+      for (var x = 0; x <= XMAX + 1e-9; x += xStep) { var tx = s('text', { x: sx(x), y: H - BOT + 16, 'text-anchor': 'middle', 'font-size': 11, fill: '#5d6b7a' }); tx.textContent = fmt(x); svg.appendChild(tx); }
+      svg.appendChild(s('line', { x1: L, y1: T, x2: L, y2: H - BOT, stroke: '#1c2733', 'stroke-width': 1.5 }));
+      svg.appendChild(s('line', { x1: L, y1: H - BOT, x2: W - R, y2: H - BOT, stroke: '#1c2733', 'stroke-width': 1.5 }));
+      var lx = s('text', { x: W - R, y: H - 6, 'text-anchor': 'end', 'font-size': 12 }); lx.textContent = task.axes.xLabel; svg.appendChild(lx);
+      var ly = s('text', { x: L + 6, y: T + 10, 'font-size': 12 }); ly.textContent = task.axes.pLabel; svg.appendChild(ly);
+      if (!opt.noAreas && r.q > 0) {
+        var q = r.q, pc = r.pc, pr = r.pr, costTop = C + st.angebot;
+        if (r.binding && st.mode === 'hoechstpreis') svg.appendChild(s('polygon', { points: [sx(0), sy(r.a), sx(q), sy(r.a - B * q), sx(q), sy(pc), sx(0), sy(pc)].join(' '), fill: '#bcd7f5', opacity: .85 }));
+        else svg.appendChild(s('polygon', { points: [sx(0), sy(r.a), sx(q), sy(pc), sx(0), sy(pc)].join(' '), fill: '#bcd7f5', opacity: .85 }));
+        if (r.binding && st.mode === 'mindestpreis') svg.appendChild(s('polygon', { points: [sx(0), sy(costTop), sx(q), sy(costTop + D * q), sx(q), sy(pr), sx(0), sy(pr)].join(' '), fill: '#c8ebd3', opacity: .85 }));
+        else svg.appendChild(s('polygon', { points: [sx(0), sy(costTop), sx(q), sy(pr), sx(0), sy(pr)].join(' '), fill: '#c8ebd3', opacity: .85 }));
+        if (st.steuer !== st.subvention) { var y1 = sy(Math.max(pc, pr)), y2 = sy(Math.min(pc, pr)); svg.appendChild(s('rect', { x: sx(0), y: y1, width: sx(q) - sx(0), height: y2 - y1, fill: '#ffd79a', opacity: .9 })); }
+      }
+      function line(a, b, color, dashed, label) {
+        var x2 = XMAX, p2 = a + b * x2;
+        if (p2 < 0) { x2 = -a / b; p2 = 0; }
+        if (p2 > PMAX) { x2 = (PMAX - a) / b; p2 = PMAX; }
+        var x1 = 0, p1 = a;
+        if (p1 > PMAX) { x1 = (PMAX - a) / b; p1 = PMAX; }
+        if (p1 < 0) { x1 = -a / b; p1 = 0; }
+        svg.appendChild(s('line', { x1: sx(x1), y1: sy(p1), x2: sx(x2), y2: sy(p2), stroke: color, 'stroke-width': dashed ? 2 : 3, 'stroke-dasharray': dashed ? '6 5' : '', opacity: dashed ? .5 : 1 }));
+        if (label) { var t = s('text', { x: sx(x2) - 4, y: sy(p2) + (b < 0 ? -6 : 14), 'text-anchor': 'end', 'font-size': 13, 'font-weight': 700, fill: color }); t.textContent = label; svg.appendChild(t); }
+      }
+      var supplyShift = st.angebot + st.steuer - st.subvention;
+      if (st.nachfrage) line(A, -B, '#1f5fa8', true);
+      if (supplyShift) line(C, D, '#c0392b', true);
+      line(r.a, -B, '#1f5fa8', false, st.nachfrage ? 'N₁' : 'N');
+      line(r.c, D, '#c0392b', false, supplyShift ? 'A₁' : 'A');
+      if (st.mode !== 'kein') {
+        svg.appendChild(s('line', { x1: L, x2: W - R, y1: sy(st.preis), y2: sy(st.preis), stroke: '#8a3fb0', 'stroke-width': 2.5 }));
+        var tl = s('text', { x: W - R - 2, y: sy(st.preis) - 6, 'text-anchor': 'end', 'font-size': 12, 'font-weight': 700, fill: '#8a3fb0' }); tl.textContent = st.mode === 'hoechstpreis' ? 'Höchstpreis' : 'Mindestpreis'; svg.appendChild(tl);
+        if (r.binding) {
+          var yy = sy(st.preis) + (st.mode === 'hoechstpreis' ? 18 : -10);
+          svg.appendChild(s('line', { x1: sx(Math.min(r.xd, r.xs)), x2: sx(Math.max(r.xd, r.xs)), y1: yy, y2: yy, stroke: '#b3362f', 'stroke-width': 2, 'stroke-dasharray': '2 3' }));
+          var tu = s('text', { x: (sx(r.xd) + sx(r.xs)) / 2, y: yy + (st.mode === 'hoechstpreis' ? 14 : -6), 'text-anchor': 'middle', 'font-size': 11.5, 'font-weight': 700, fill: '#b3362f' });
+          tu.textContent = (st.mode === 'hoechstpreis' ? 'Nachfrageüberhang ' : 'Angebotsüberhang ') + fmt(Math.abs(r.xd - r.xs)); svg.appendChild(tu);
+        }
+      }
+      if (!r.binding) {
+        svg.appendChild(s('line', { x1: sx(r.x), x2: sx(r.x), y1: sy(r.p), y2: sy(0), stroke: '#1c2733', 'stroke-dasharray': '3 3' }));
+        svg.appendChild(s('line', { x1: sx(0), x2: sx(r.x), y1: sy(r.p), y2: sy(r.p), stroke: '#1c2733', 'stroke-dasharray': '3 3' }));
+        svg.appendChild(s('circle', { cx: sx(r.x), cy: sy(r.p), r: 6, fill: '#1c2733' }));
+        if (!opt.hideValues) { var g = s('text', { x: sx(r.x) + 9, y: sy(r.p) - 8, 'font-size': 12, 'font-weight': 700 }); g.textContent = 'GG (' + fmt(r.x) + ' | ' + fmt(r.p) + ')'; svg.appendChild(g); }
+      }
+      return r;
+    }
+    var neutral = { nachfrage: 0, angebot: 0, steuer: 0, subvention: 0, mode: 'kein', preis: 0 };
+    var base = calc(neutral);
+    function newSvg(label) { return s('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': label }); }
+    var legend = el('div', { class: 'legend' }, [
+      el('span', {}, [el('i', { style: 'background:#1f5fa8' }), 'Nachfrage']), el('span', {}, [el('i', { style: 'background:#c0392b' }), 'Angebot']),
+      el('span', {}, [el('i', { style: 'background:#bcd7f5' }), 'Konsumentenrente']), el('span', {}, [el('i', { style: 'background:#c8ebd3' }), 'Produzentenrente']),
+      el('span', {}, [el('i', { style: 'background:#ffd79a' }), 'Steuer oder Subvention'])
+    ]);
+    if (task.note) box.appendChild(el('p', { class: 'instructions', text: task.note }));
+
+    // Erkunden mit Reglern
+    if (task.controls && task.controls.length) {
+      var st = JSON.parse(JSON.stringify(neutral));
+      var svg = newSvg('Marktdiagramm');
+      var values = el('table', { class: 'values' });
+      var controls = el('div', { class: 'controls' });
+      var SLIDERS = {
+        nachfrage: ['Nachfrage verschieben', -step * 8, step * 8, '+'],
+        angebot: ['Angebot verschieben (Kosten der Anbieter)', -step * 8, step * 8, '+'],
+        steuer: ['Mengensteuer je Stück', 0, step * 8, ''],
+        subvention: ['Subvention je Stück', 0, step * 8, '']
+      };
+      var ranges = {};
+      Object.keys(SLIDERS).forEach(function (key) {
+        if (task.controls.indexOf(key) < 0) return;
+        var cfg = SLIDERS[key], id = task.anchor + '-' + key;
+        var val = el('span', { class: 'val' });
+        var input = el('input', { id: id, type: 'range', min: cfg[1], max: cfg[2], step: step, value: 0 });
+        input.addEventListener('input', function () { st[key] = Number(input.value); update(); });
+        ranges[key] = [input, val, cfg[3]];
+        controls.appendChild(el('div', {}, [el('label', { for: id }, [cfg[0], val]), input]));
+      });
+      var modes = ['kein'].concat(['hoechstpreis', 'mindestpreis'].filter(function (m) { return task.controls.indexOf(m) >= 0; }));
+      var priceBox = null, priceInput = null, priceVal = null;
+      if (modes.length > 1) {
+        var pills = el('div', { class: 'pills' });
+        modes.forEach(function (m) {
+          var b = button('pill' + (m === 'kein' ? ' on' : ''), { kein: 'kein staatlicher Preis', hoechstpreis: 'Höchstpreis', mindestpreis: 'Mindestpreis' }[m], function () {
+            st.mode = m;
+            [].forEach.call(pills.children, function (x) { x.classList.toggle('on', x === b); });
+            priceBox.classList.toggle('hidden', m === 'kein');
+            st.preis = m === 'hoechstpreis' ? base.p - step * 4 : base.p + step * 4;
+            priceInput.value = st.preis; update();
+          });
+          pills.appendChild(b);
+        });
+        priceVal = el('span', { class: 'val' });
+        priceInput = el('input', { id: task.anchor + '-preis', type: 'range', min: C, max: A, step: step / 2, value: base.p });
+        priceInput.addEventListener('input', function () { st.preis = Number(priceInput.value); update(); });
+        priceBox = el('div', { class: 'hidden' }, [el('label', { for: task.anchor + '-preis' }, ['Festgesetzter Preis', priceVal]), priceInput]);
+        controls.appendChild(el('div', {}, [el('label', { text: 'Staatlicher Preis' }), pills, priceBox]));
+      }
+      controls.appendChild(values);
+      controls.appendChild(button('btn secondary', 'Ausgangslage', function () {
+        Object.keys(ranges).forEach(function (k) { ranges[k][0].value = 0; st[k] = 0; });
+        if (modes.length > 1) controls.querySelector('.pill').click(); else update();
+      }));
+      function change(v, b) {
+        var d = v - b;
+        if (Math.abs(d) < 1e-9) return el('span', { text: '±0' });
+        return el('span', { class: d > 0 ? 'up' : 'down', text: (d > 0 ? '+' : '') + fmt(d) });
+      }
+      function update() {
+        Object.keys(ranges).forEach(function (k) { var v = st[k]; ranges[k][1].textContent = (v > 0 && ranges[k][2] ? '+' : '') + fmt(v); });
+        if (priceVal) priceVal.textContent = fmt(st.preis);
+        var r = draw(svg, st);
+        values.innerHTML = '';
+        values.appendChild(el('tr', {}, [el('td', {}, [el('b', { text: 'Größe' })]), el('td', {}, [el('b', { text: 'Wert' })]), el('td', {}, [el('b', { text: 'Änderung' })])]));
+        [['Marktpreis', r.pc, base.p], ['Umgesetzte Menge', r.q, base.x], ['Konsumentenrente', r.kr, base.kr], ['Produzentenrente', r.prr, base.prr], ['Steuer minus Subvention', r.staat, 0], ['Gesamtwohlfahrt', r.w, base.w]].forEach(function (row) {
+          values.appendChild(el('tr', {}, [el('td', { text: row[0] }), el('td', { text: fmt(row[1]) }), el('td', {}, [change(row[1], row[2])])]));
+        });
+        if (st.mode !== 'kein' && !r.binding) values.appendChild(el('tr', {}, [el('td', { colspan: '3', style: 'color:var(--gold);font-size:14px', text: 'Der staatliche Preis greift nicht, weil er ' + (st.mode === 'hoechstpreis' ? 'über' : 'unter') + ' dem Gleichgewichtspreis liegt.' })]));
+      }
+      box.appendChild(el('div', { class: 'market' }, [el('div', {}, [svg, legend]), controls]));
+      update();
+    }
+
+    // Erst vorhersagen, dann sehen, dann rechnen
+    if (task.scenarios && task.scenarios.length) {
+      if (task.controls && task.controls.length) box.appendChild(el('h3', { class: 'sub', text: 'Erst vorhersagen, dann rechnen' }));
+      var svg2 = newSvg('Marktdiagramm für die Vorhersage');
+      var side = el('div');
+      box.appendChild(el('div', { class: 'market' }, [el('div', {}, [svg2]), side]));
+      var index = 0;
+      var DIR = [['steigt', 'steigt'], ['bleibt', 'bleibt gleich'], ['sinkt', 'sinkt']];
+      var shiftOf = function (sc, f) { var sh = sc.shift || {}; return { nachfrage: (sh.nachfrage || 0) * f, angebot: (sh.angebot || 0) * f, steuer: (sh.steuer || 0) * f, subvention: (sh.subvention || 0) * f, mode: 'kein', preis: 0 }; };
+      var scenarioStart = function () {
+        var sc = task.scenarios[index], pred = {}, tries = 0;
+        side.innerHTML = '';
+        draw(svg2, neutral, { noAreas: true });
+        side.appendChild(el('div', { class: 'scenario' }, [el('b', { text: 'Szenario ' + (index + 1) + ' von ' + task.scenarios.length + ': ' }), sc.text]));
+        var grid = el('div', { class: 'predict' });
+        var show = button('btn', 'Auswirkung zeigen');
+        show.disabled = true;
+        [['price', 'Preis'], ['quantity', 'Menge']].forEach(function (f) {
+          var pills = el('div', { class: 'pills' });
+          DIR.forEach(function (d) {
+            var b = button('pill', d[1], function () {
+              pred[f[0]] = d[0];
+              [].forEach.call(pills.children, function (x) { x.classList.toggle('on', x === b); });
+              show.disabled = !(pred.price && pred.quantity);
+            });
+            pills.appendChild(b);
+          });
+          grid.appendChild(el('b', { text: f[1] })); grid.appendChild(pills);
+        });
+        side.appendChild(grid); side.appendChild(show);
+        var out = el('div'); side.appendChild(out);
+        show.addEventListener('click', function () {
+          [].forEach.call(grid.querySelectorAll('button'), function (b) { b.disabled = true; });
+          show.classList.add('hidden');
+          var k = 0, timer = setInterval(function () { k += 1; draw(svg2, shiftOf(sc, k / 12), { noAreas: true, hideValues: k < 12 }); if (k >= 12) clearInterval(timer); }, 40);
+          var ok = pred.price === sc.price && pred.quantity === sc.quantity;
+          out.appendChild(feedback(ok ? 'ok' : 'bad', ok ? 'Ihre Vorhersage stimmt.' : 'Ihre Vorhersage stimmt nicht ganz.',
+            'Der Preis ' + (sc.price === 'bleibt' ? 'bleibt gleich' : sc.price) + ', die Menge ' + (sc.quantity === 'bleibt' ? 'bleibt gleich' : sc.quantity) + '. Berechnen Sie jetzt den neuen Gleichgewichtspreis.'));
+          var input = el('input', { id: task.anchor + '-np' + index, inputmode: 'decimal', autocomplete: 'off' });
+          var res = el('div');
+          var check = button('btn', 'Prüfen', function () {
+            res.innerHTML = '';
+            if (Math.abs(parseNumber(input.value) - sc.newPrice) <= 0.01) {
+              input.className = 'ok'; input.disabled = true; check.disabled = true;
+              res.appendChild(feedback('ok', 'Richtig.', sc.explanation));
+              res.appendChild(el('div', { class: 'actions' }, [button('btn secondary', index + 1 < task.scenarios.length ? 'Nächstes Szenario' : 'Von vorn beginnen', function () { index = (index + 1) % task.scenarios.length; scenarioStart(); })]));
+              live.textContent = 'Richtig.';
+              return;
+            }
+            input.className = 'bad'; tries += 1;
+            var hints = ['Stellen Sie zuerst die neue Funktion auf. Steuer, Subvention und Kostenänderungen verschieben die Angebotsfunktion, eine Nachfrageänderung verschiebt die Nachfragefunktion.', 'Setzen Sie die neue Nachfrage- und Angebotsfunktion gleich, lösen Sie nach der Menge auf und setzen Sie die Menge in eine der Funktionen ein.'];
+            res.appendChild(tries <= 2 ? feedback('info', 'Tipp ' + tries, hints[tries - 1]) : feedback('bad', 'Rechenweg', sc.explanation));
+          });
+          out.appendChild(el('div', { class: 'field-row', style: 'margin-top:12px' }, [el('label', { for: input.id, text: 'Neuer Gleichgewichtspreis' }), input, check]));
+          out.appendChild(res);
+        });
+      };
+      scenarioStart();
+    }
+  }
+})();
+</script>
+</body>
+</html>
