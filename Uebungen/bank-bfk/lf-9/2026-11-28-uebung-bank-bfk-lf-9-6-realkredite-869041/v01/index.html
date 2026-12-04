@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="de">
+<head><meta name="robots" content="noindex">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bank BFK | LF 9 | 6. Realkredite</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    font-size: 17px;
+    line-height: 1.5;
+    color: #1a202c;
+    background: #f7f8fa;
+  }
+  main { max-width: 760px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 1.6rem; margin: 8px 0 12px; }
+  h2 { font-size: 1.3rem; margin: 0 0 8px; }
+  h3 { font-size: 1.05rem; margin: 12px 0 8px; }
+  section {
+    background: #fff;
+    border: 1px solid #d2d6dc;
+    border-radius: 10px;
+    padding: 16px;
+    margin: 16px 0;
+  }
+  button {
+    min-height: 44px;
+    padding: 8px 16px;
+    font: inherit;
+    border: 1px solid #4a5568;
+    border-radius: 6px;
+    background: #fff;
+    color: #1a202c;
+    cursor: pointer;
+  }
+  button.primary { background: #2b6cb0; border-color: #2b6cb0; color: #fff; }
+  button:focus-visible, .ziel:focus-visible { outline: 3px solid #2b6cb0; outline-offset: 2px; }
+  button:disabled { opacity: 0.85; cursor: default; }
+
+  /* Selbstprüfer */
+  .fortschritt { color: #4a5568; font-size: 0.9rem; margin: 0 0 4px; }
+  .optionen { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
+  .option { text-align: left; width: 100%; }
+  .option.richtig { border-color: #2f855a; background: #f0fff4; }
+  .option.falsch { border-color: #c53030; background: #fff5f5; }
+  .erklaerung { border-left: 4px solid #2b6cb0; background: #ebf4ff; padding: 10px 12px; border-radius: 4px; margin: 12px 0; }
+  .erklaerung.richtig { border-left-color: #2f855a; background: #f0fff4; }
+  .erklaerung.falsch { border-left-color: #c53030; background: #fff5f5; }
+  .weiter { margin-top: 8px; }
+
+  /* Zuordnung */
+  .vorrat, .ziel {
+    min-height: 56px;
+    border: 2px dashed #8a94a6;
+    border-radius: 8px;
+    padding: 8px;
+    margin: 8px 0;
+    background: #fafbfc;
+  }
+  .ziele { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .ziel { min-height: 140px; margin: 8px 0 0; }
+  .ziel.over { background: #ebf4ff; border-color: #2b6cb0; }
+  .item {
+    display: inline-block;
+    text-align: left;
+    margin: 4px;
+    padding: 8px 12px;
+    max-width: 100%;
+    touch-action: none;
+    cursor: grab;
+    user-select: none;
+  }
+  .item[aria-pressed="true"] { outline: 3px solid #2b6cb0; outline-offset: 1px; }
+  .item.richtig { border-color: #2f855a; background: #f0fff4; }
+  .item.falsch { border-color: #c53030; background: #fff5f5; }
+  .ghost {
+    position: fixed;
+    z-index: 10;
+    pointer-events: none;
+    max-width: 70vw;
+    padding: 8px 12px;
+    border: 2px solid #2b6cb0;
+    border-radius: 6px;
+    background: #fff;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    font-size: 0.95rem;
+  }
+  .knoepfe { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  #zu-feedback ul { padding-left: 0; list-style: none; }
+  #zu-feedback li { margin: 8px 0; padding: 8px 10px; border-left: 4px solid #8a94a6; background: #fafbfc; border-radius: 4px; }
+  #zu-feedback li.richtig { border-left-color: #2f855a; background: #f0fff4; }
+  #zu-feedback li.falsch { border-left-color: #c53030; background: #fff5f5; }
+  .zusammenfassung { font-weight: 600; margin: 12px 0 0; }
+
+  @media (max-width: 560px) {
+    .ziele { grid-template-columns: 1fr; }
+    body { font-size: 16px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Bank BFK | LF 9 | 6. Realkredite</h1>
+  <p>Auf dieser Seite bearbeiten Sie die beiden interaktiven Aufgaben 1.3 und 2.3. Die übrigen Aufgaben lösen Sie im Arbeitsblatt. Die Seite benötigt keine Anmeldung und speichert keine persönlichen Daten.</p>
+
+  <section id="aufgabe-1-3" aria-labelledby="titel-1-3">
+    <h2 id="titel-1-3">Aufgabe 1.3: Selbstprüfer</h2>
+    <p>Beantworten Sie die drei Fragen nacheinander. Nach jeder Antwort erhalten Sie eine fachliche Erklärung. Vergleichen Sie danach Ihre schriftliche Erläuterung mit diesen Erklärungen.</p>
+    <div id="sp-box" aria-live="polite"></div>
+  </section>
+
+  <section id="aufgabe-2-3" aria-labelledby="titel-2-3">
+    <h2 id="titel-2-3">Aufgabe 2.3: Zuordnung</h2>
+    <p>Ordnen Sie jede Aussage der passenden Darlehensart zu. Ziehen Sie die Aussage auf die Karte. Alternativ tippen Sie zuerst die Aussage und danach die Karte an. Zum Entfernen einer Zuordnung tippen Sie die Aussage und danach den Bereich Nicht zugeordnet an.</p>
+
+    <h3>Nicht zugeordnet</h3>
+    <div id="zu-pool" class="vorrat" aria-label="Nicht zugeordnete Aussagen"></div>
+
+    <div class="ziele">
+      <div id="ziel-fest" class="ziel" role="group" tabindex="0" data-ziel="fest" aria-label="Festdarlehen">
+        <h3>Festdarlehen</h3>
+      </div>
+      <div id="ziel-abz" class="ziel" role="group" tabindex="0" data-ziel="abz" aria-label="Abzahlungsdarlehen">
+        <h3>Abzahlungsdarlehen</h3>
+      </div>
+    </div>
+
+    <div class="knoepfe">
+      <button id="zu-pruefen" class="primary" type="button">Zuordnung prüfen</button>
+      <button id="zu-reset" type="button">Zurücksetzen</button>
+    </div>
+    <div id="zu-feedback" role="status" aria-live="polite"></div>
+  </section>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined) n.textContent = text;
+    return n;
+  }
+
+  /* ---------- Aufgabe 1.3: Selbstprüfer ---------- */
+
+  var SP = [
+    {
+      frage: 'Wie entwickelt sich der Zinsanteil bei gleichbleibender Rate?',
+      optionen: [
+        { t: 'Er steigt.', ok: false, e: 'Der Zins wird jeden Monat auf die aktuelle Restschuld berechnet. Diese sinkt durch jede Tilgung, deshalb kann der Zinsanteil nicht steigen.' },
+        { t: 'Er bleibt gleich.', ok: false, e: 'Der Zinsanteil bliebe nur gleich, wenn die Restschuld gleich bliebe. Durch die Tilgung sinkt die Restschuld jedoch jeden Monat.' },
+        { t: 'Er sinkt.', ok: true, e: 'Der Monatszins ist der Sollzinssatz geteilt durch zwölf, angewendet auf die Restschuld. Da die Restschuld jeden Monat kleiner wird, sinkt auch der Zinsanteil.' }
+      ]
+    },
+    {
+      frage: 'Wie entwickelt sich der Tilgungsanteil bei gleichbleibender Rate?',
+      optionen: [
+        { t: 'Er sinkt.', ok: false, e: 'Die Rate ist fest. Die Tilgung ist der Teil der Rate, der nach Abzug der Zinsen übrig bleibt. Sinkt der Zinsanteil, steigt daher die Tilgung.' },
+        { t: 'Er steigt.', ok: true, e: 'Die Tilgung ist die feste Rate abzüglich des Zinsanteils. Sinkt der Zinsanteil, steigt die Tilgung um denselben Betrag.' },
+        { t: 'Er bleibt gleich.', ok: false, e: 'Der Tilgungsanteil bliebe nur gleich, wenn auch der Zinsanteil gleich bliebe. Der Zinsanteil sinkt aber, weil die Restschuld abnimmt.' }
+      ]
+    },
+    {
+      frage: 'Warum sinkt der Zinsanteil?',
+      optionen: [
+        { t: 'Der Sollzinssatz sinkt jeden Monat.', ok: false, e: 'Während der Zinsbindung bleibt der Sollzinssatz unverändert. Es ändert sich nur die Grundlage, auf die er angewendet wird.' },
+        { t: 'Die Restschuld sinkt, daher fallen auf sie weniger Zinsen an.', ok: true, e: 'Der Sollzinssatz bleibt während der Zinsbindung gleich. Weil jede Tilgung die Restschuld verringert, verringert sich auch die Grundlage für den Zins.' },
+        { t: 'Die Bank senkt den Monatszins bei jeder Zahlung.', ok: false, e: 'Die Bank ändert den Zins während der Zinsbindung nicht bei jeder Zahlung. Der Zinsanteil sinkt, weil die Restschuld sinkt.' }
+      ]
+    }
+  ];
+
+  var spBox = document.getElementById('sp-box');
+  var spIdx = 0;
+  var spRichtig = 0;
+  var spAuswahl = null;
+
+  function spRender() {
+    spBox.innerHTML = '';
+
+    if (spIdx >= SP.length) {
+      spBox.appendChild(el('h3', '', 'Ergebnis'));
+      spBox.appendChild(el('p', '', 'Sie haben ' + spRichtig + ' von ' + SP.length + ' Fragen richtig beantwortet.'));
+      spBox.appendChild(el('p', '', spRichtig === SP.length
+        ? 'Sie erklären den Zusammenhang zwischen Restschuld, Zins und Tilgung richtig. Vergleichen Sie jetzt Ihre schriftliche Erläuterung.'
+        : 'Wiederholen Sie den Zusammenhang: Der Zins wird auf die Restschuld berechnet. Die Tilgung ergibt sich aus der festen Rate abzüglich des Zinses. Vergleichen Sie danach Ihre schriftliche Erläuterung.'));
+      var neu = el('button', 'primary', 'Vollständig neu starten');
+      neu.type = 'button';
+      neu.addEventListener('click', function () {
+        spIdx = 0;
+        spRichtig = 0;
+        spAuswahl = null;
+        spRender();
+      });
+      spBox.appendChild(neu);
+      return;
+    }
+
+    var q = SP[spIdx];
+    var beantwortet = spAuswahl !== null;
+
+    spBox.appendChild(el('p', 'fortschritt', 'Frage ' + (spIdx + 1) + ' von ' + SP.length));
+    spBox.appendChild(el('h3', '', q.frage));
+
+    var liste = el('div', 'optionen');
+    q.optionen.forEach(function (o, i) {
+      var b = el('button', 'option', o.t);
+      b.type = 'button';
+      if (beantwortet) {
+        b.disabled = true;
+        if (o.ok) b.classList.add('richtig');
+        if (i === spAuswahl && !o.ok) b.classList.add('falsch');
+      }
+      b.addEventListener('click', function () {
+        if (spAuswahl !== null) return;
+        spAuswahl = i;
+        if (o.ok) spRichtig += 1;
+        spRender();
+      });
+      liste.appendChild(b);
+    });
+    spBox.appendChild(liste);
+
+    if (beantwortet) {
+      var gewaehlt = q.optionen[spAuswahl];
+      var box = el('div', 'erklaerung ' + (gewaehlt.ok ? 'richtig' : 'falsch'));
+      box.appendChild(el('strong', '', gewaehlt.ok ? 'Richtig. ' : 'Falsch. '));
+      box.appendChild(document.createTextNode(gewaehlt.e));
+      spBox.appendChild(box);
+
+      if (!gewaehlt.ok) {
+        var richtige = q.optionen.filter(function (o) { return o.ok; })[0];
+        spBox.appendChild(el('p', '', 'Richtig ist: ' + richtige.t));
+      }
+
+      var weiter = el('button', 'primary weiter', spIdx === SP.length - 1 ? 'Ergebnis anzeigen' : 'Weiter');
+      weiter.type = 'button';
+      weiter.addEventListener('click', function () {
+        spIdx += 1;
+        spAuswahl = null;
+        spRender();
+      });
+      spBox.appendChild(weiter);
+    }
+  }
+
+  /* ---------- Aufgabe 2.3: Zuordnung ---------- */
+
+  var ZIELE = { fest: 'Festdarlehen', abz: 'Abzahlungsdarlehen' };
+
+  var ZU = [
+    { id: 'z1', t: 'Während der Laufzeit werden nur Zinsen gezahlt.', ziel: 'fest',
+      h: 'Beim Festdarlehen bleibt die Restschuld während der Laufzeit unverändert, deshalb fallen nur Zinsen an.' },
+    { id: 'z2', t: 'Die Tilgung erfolgt am Laufzeitende in einer einzigen Summe.', ziel: 'fest',
+      h: 'Die gesamte Summe wird am Laufzeitende auf einmal getilgt. Dafür braucht die Kundin Kapital aus einem Sparvertrag oder aus anderen Mitteln.' },
+    { id: 'z3', t: 'Die Tilgung wird über eine Lebensversicherung oder einen Bausparvertrag angespart.', ziel: 'fest',
+      h: 'Weil während der Laufzeit nicht getilgt wird, baut man die Schlusssumme meist über einen Sparvertrag auf.' },
+    { id: 'z4', t: 'Die Tilgung ist in jedem Jahr gleich hoch.', ziel: 'abz',
+      h: 'Beim Abzahlungsdarlehen ist der jährliche Tilgungsbetrag konstant. Weil die Restschuld sinkt, werden die Zinsen kleiner und damit auch die Raten.' },
+    { id: 'z5', t: 'Die Jahresbelastung ist zu Beginn der Laufzeit am höchsten.', ziel: 'abz',
+      h: 'Die Restschuld ist zu Beginn am größten. Daher sind auch die Zinsen und damit die Jahresrate am Anfang am höchsten.' },
+    { id: 'z6', t: 'Am Laufzeitende ist keine Restschuld mehr offen, weil die Raten sie schrittweise abbauen.', ziel: 'abz',
+      h: 'Jede Rate enthält einen Tilgungsanteil. Nach Ablauf der Laufzeit ist die Restschuld vollständig abgebaut.' }
+  ];
+
+  var zuZuordnung = {};
+  var zuAuswahl = null;
+  var zuGeprueft = false;
+  var drag = null;
+  var klickUnterdrueckt = false;
+
+  var poolEl = document.getElementById('zu-pool');
+  var zielEls = { fest: document.getElementById('ziel-fest'), abz: document.getElementById('ziel-abz') };
+  var fbEl = document.getElementById('zu-feedback');
+
+  function textDerAussage(id) {
+    for (var i = 0; i < ZU.length; i++) if (ZU[i].id === id) return ZU[i].t;
+    return '';
+  }
+
+  function itemEl(it) {
+    var b = el('button', 'item', it.t);
+    b.type = 'button';
+    b.setAttribute('aria-pressed', zuAuswahl === it.id ? 'true' : 'false');
+    if (zuGeprueft) {
+      b.classList.add(zuZuordnung[it.id] === it.ziel ? 'richtig' : 'falsch');
+    }
+    b.addEventListener('pointerdown', function (e) {
+      drag = { id: it.id, x: e.clientX, y: e.clientY, moved: false, ghost: null };
+    });
+    b.addEventListener('click', function () {
+      if (klickUnterdrueckt) return;
+      tapItem(it.id);
+    });
+    return b;
+  }
+
+  function zuRender() {
+    poolEl.innerHTML = '';
+    Object.keys(zielEls).forEach(function (k) {
+      var z = zielEls[k];
+      Array.prototype.slice.call(z.querySelectorAll('.item')).forEach(function (n) { n.remove(); });
+    });
+    ZU.forEach(function (it) {
+      var ziel = zuZuordnung[it.id];
+      if (ziel) zielEls[ziel].appendChild(itemEl(it));
+      else poolEl.appendChild(itemEl(it));
+    });
+  }
+
+  function zuAenderung() {
+    zuGeprueft = false;
+    fbEl.innerHTML = '';
+    zuRender();
+  }
+
+  function tapItem(id) {
+    zuAuswahl = (zuAuswahl === id) ? null : id;
+    zuAenderung();
+  }
+
+  function tapZiel(k) {
+    if (zuAuswahl === null) return;
+    zuZuordnung[zuAuswahl] = k;
+    zuAuswahl = null;
+    zuAenderung();
+  }
+
+  function tapPool() {
+    if (zuAuswahl === null) return;
+    delete zuZuordnung[zuAuswahl];
+    zuAuswahl = null;
+    zuAenderung();
+  }
+
+  function zielUnter(e) {
+    var n = document.elementFromPoint(e.clientX, e.clientY);
+    if (!n) return null;
+    var z = n.closest('[data-ziel]');
+    if (z) return z.getAttribute('data-ziel');
+    if (n.closest('#zu-pool')) return 'pool';
+    return null;
+  }
+
+  function markiereZiel(k) {
+    Object.keys(zielEls).forEach(function (key) {
+      zielEls[key].classList.toggle('over', key === k);
+    });
+  }
+
+  Object.keys(zielEls).forEach(function (k) {
+    var z = zielEls[k];
+    z.addEventListener('click', function (e) {
+      if (e.target.closest && e.target.closest('.item')) return;
+      tapZiel(k);
+    });
+    z.addEventListener('keydown', function (e) {
+      if (e.target !== z) return;
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        tapZiel(k);
+      }
+    });
+  });
+
+  poolEl.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('.item')) return;
+    tapPool();
+  });
+
+  document.addEventListener('pointermove', function (e) {
+    if (!drag) return;
+    if (!drag.moved) {
+      if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 8) return;
+      drag.moved = true;
+      drag.ghost = el('div', 'ghost', textDerAussage(drag.id));
+      document.body.appendChild(drag.ghost);
+    }
+    drag.ghost.style.left = (e.clientX + 10) + 'px';
+    drag.ghost.style.top = (e.clientY + 10) + 'px';
+    var unter = zielUnter(e);
+    markiereZiel(unter && unter !== 'pool' ? unter : null);
+    e.preventDefault();
+  }, { passive: false });
+
+  function endeDrag(e, abbrechen) {
+    if (!drag) return;
+    var d = drag;
+    drag = null;
+    if (d.ghost) d.ghost.remove();
+    markiereZiel(null);
+    if (!d.moved || abbrechen) return;
+    var ziel = zielUnter(e);
+    if (ziel === 'pool') {
+      delete zuZuordnung[d.id];
+      zuAenderung();
+    } else if (ziel) {
+      zuZuordnung[d.id] = ziel;
+      zuAenderung();
+    }
+    klickUnterdrueckt = true;
+    setTimeout(function () { klickUnterdrueckt = false; }, 300);
+  }
+
+  document.addEventListener('pointerup', function (e) { endeDrag(e, false); });
+  document.addEventListener('pointercancel', function (e) { endeDrag(e, true); });
+
+  function zuPruefen() {
+    zuGeprueft = true;
+    zuRender();
+    fbEl.innerHTML = '';
+    var richtig = 0;
+    var liste = el('ul');
+    ZU.forEach(function (it) {
+      var gewaehlt = zuZuordnung[it.id];
+      var ok = gewaehlt === it.ziel;
+      if (ok) richtig += 1;
+      var text;
+      if (!gewaehlt) {
+        text = 'Noch nicht zugeordnet. Die Aussage gehört zum ' + ZIELE[it.ziel] + '. ' + it.h;
+      } else if (ok) {
+        text = 'Richtig. ' + it.h;
+      } else {
+        text = 'Falsch, die Aussage gehört zum ' + ZIELE[it.ziel] + '. ' + it.h;
+      }
+      liste.appendChild(el('li', ok ? 'richtig' : 'falsch', text));
+    });
+    fbEl.appendChild(el('p', 'zusammenfassung', richtig + ' von ' + ZU.length + ' Aussagen sind richtig zugeordnet.' +
+      (richtig === ZU.length ? ' Die Zuordnung ist vollständig richtig.' : '')));
+    fbEl.appendChild(liste);
+  }
+
+  function zuZuruecksetzen() {
+    zuZuordnung = {};
+    zuAuswahl = null;
+    zuGeprueft = false;
+    fbEl.innerHTML = '';
+    zuRender();
+  }
+
+  document.getElementById('zu-pruefen').addEventListener('click', zuPruefen);
+  document.getElementById('zu-reset').addEventListener('click', zuZuruecksetzen);
+
+  spRender();
+  zuRender();
+})();
+</script>
+</body>
+</html>
