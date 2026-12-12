@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="de">
+<head><meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5.Mieterschutz</title>
+<style>
+  body { font-family: Arial, Helvetica, sans-serif; margin: 0; background: #f4f6f9; color: #1d2330; line-height: 1.5; }
+  main { max-width: 760px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 1.6rem; margin: 8px 0 12px; }
+  h2 { font-size: 1.2rem; margin: 0 0 8px; }
+  .karte { background: #ffffff; border: 1px solid #d3d9e3; border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+  ul { padding-left: 20px; margin: 8px 0; }
+  li { margin-bottom: 6px; }
+  fieldset { border: 0; padding: 0; margin: 0 0 12px; }
+  legend { font-weight: bold; margin-bottom: 6px; padding: 0; }
+  .zeile { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; }
+  .feld { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
+  .auswahl { display: flex; align-items: center; gap: 6px; margin-right: 18px; min-height: 36px; }
+  input[type=number], select { padding: 8px; font-size: 1rem; border: 1px solid #7d8698; border-radius: 4px; max-width: 100%; }
+  input[type=number] { width: 110px; }
+  button { font-size: 1rem; padding: 10px 16px; border-radius: 6px; border: 1px solid #1d4f91; background: #1d4f91; color: #ffffff; cursor: pointer; }
+  button:hover { background: #163d73; }
+  button:focus, input:focus, select:focus { outline: 3px solid #f2a900; outline-offset: 2px; }
+  [hidden] { display: none !important; }
+  .ergebnis { font-size: 1.3rem; font-weight: bold; margin: 14px 0 6px; }
+  .erklaerung { margin: 0 0 14px; }
+  .fehler { color: #9b1c1c; min-height: 1.5em; margin: 8px 0; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border: 1px solid #c4cad5; padding: 8px; text-align: left; }
+  th { background: #eaf0f7; }
+  .fuss { font-size: 0.9rem; color: #4a5263; }
+  @media (max-width: 480px) {
+    .zeile { flex-direction: column; align-items: stretch; }
+    input[type=number], select { width: 100%; box-sizing: border-box; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>5.Mieterschutz</h1>
+
+  <section class="karte" aria-labelledby="zusammenhang">
+    <h2 id="zusammenhang">Wie hängen Mietdauer und Kündigungsfrist zusammen?</h2>
+    <p>Bei einer Kündigung von Wohnraum zählt, wer kündigt. Die Frist des Mieters ist fest. Die Frist des Vermieters wächst mit der Dauer des Mietverhältnisses. Das Gesetz schützt damit Mieter, die lange in einer Wohnung leben.</p>
+    <ul>
+      <li>Der Mieter kündigt in der Regel mit drei Monaten Frist, unabhängig von der Mietdauer.</li>
+      <li>Der Vermieter braucht drei Monate Frist, wenn die Mietdauer höchstens fünf Jahre beträgt.</li>
+      <li>Bei einer Mietdauer von mehr als fünf Jahren beträgt die Frist des Vermieters sechs Monate.</li>
+      <li>Bei einer Mietdauer von mehr als acht Jahren beträgt die Frist des Vermieters neun Monate.</li>
+    </ul>
+    <p class="fuss">Die Frist des Vermieters setzt außerdem einen berechtigten Grund voraus, etwa Eigenbedarf. Grundlage: § 573c BGB, Abruf am 12.12.2026.</p>
+  </section>
+
+  <section class="karte" aria-labelledby="arten">
+    <h2 id="arten">Ordentlich oder außerordentlich?</h2>
+    <p>Eine ordentliche Kündigung beendet das Mietverhältnis nach der gesetzlichen Frist. Eine außerordentliche Kündigung wirkt sofort und setzt einen wichtigen Grund voraus (§ 543 Abs. 1 BGB). Der Vermieter braucht für die ordentliche Kündigung zusätzlich ein berechtigtes Interesse (§ 573 Abs. 1 BGB). Der Mieter braucht dafür keinen Grund.</p>
+  </section>
+
+  <section class="karte" aria-labelledby="pruefer">
+    <h2 id="pruefer">Kündigungsprüfer</h2>
+    <p>Wählen Sie, wer kündigt, und welche Art der Kündigung geprüft werden soll. Wählen Sie danach den Grund. Das Ergebnis passt sich bei jeder Änderung sofort an.</p>
+    <form id="formular" onsubmit="return false;">
+      <fieldset>
+        <legend>Wer kündigt?</legend>
+        <label class="auswahl"><input type="radio" name="partei" value="vermieter" checked> Vermieter</label>
+        <label class="auswahl"><input type="radio" name="partei" value="mieter"> Mieter</label>
+      </fieldset>
+      <fieldset>
+        <legend>Welche Kündigung?</legend>
+        <label class="auswahl"><input type="radio" name="art" value="ordentlich" checked> Ordentliche Kündigung (mit Frist)</label>
+        <label class="auswahl"><input type="radio" name="art" value="ausserordentlich"> Außerordentliche Kündigung (fristlos)</label>
+      </fieldset>
+      <div class="feld" id="grundFeld">
+        <label for="grund">Grund der Kündigung</label>
+        <select id="grund"></select>
+      </div>
+      <div class="feld" id="rueckstandFeld" hidden>
+        <label for="rueckstand">Höhe des Rückstands</label>
+        <select id="rueckstand">
+          <option value="ueber">Mehr als eine Monatsmiete, in zwei aufeinanderfolgenden Terminen</option>
+          <option value="genau">Genau eine Monatsmiete</option>
+        </select>
+      </div>
+      <div class="zeile" id="dauerFeld">
+        <div class="feld">
+          <label for="jahre">Mietdauer in Jahren (0 bis 99)</label>
+          <input type="number" id="jahre" min="0" max="99" step="1" value="7" inputmode="numeric">
+        </div>
+        <div class="feld">
+          <label for="monate">Zusätzliche Monate (0 bis 11)</label>
+          <input type="number" id="monate" min="0" max="11" step="1" value="0" inputmode="numeric">
+        </div>
+      </div>
+      <p class="fehler" id="fehler" role="alert"></p>
+      <p class="ergebnis" id="ergebnis" aria-live="polite"></p>
+      <p class="erklaerung" id="erklaerung" aria-live="polite"></p>
+      <button type="button" id="neustart">Neu starten</button>
+    </form>
+  </section>
+
+  <section class="karte" aria-labelledby="grenzfaelle">
+    <h2 id="grenzfaelle">Grenzfälle der Vermieterfrist</h2>
+    <p>Die Grenzen gelten mit „mehr als“. Genau fünf Jahre gehören noch zur kurzen Frist, ein Monat mehr schon zur mittleren.</p>
+    <table>
+      <thead>
+        <tr><th>Mietdauer</th><th>Frist des Vermieters</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>5 Jahre, 0 Monate</td><td>3 Monate</td></tr>
+        <tr><td>5 Jahre, 1 Monat</td><td>6 Monate</td></tr>
+        <tr><td>8 Jahre, 0 Monate</td><td>6 Monate</td></tr>
+        <tr><td>8 Jahre, 1 Monat</td><td>9 Monate</td></tr>
+      </tbody>
+    </table>
+  </section>
+</main>
+
+<script>
+(function () {
+  var STANDARD_JAHRE = 7;
+  var STANDARD_MONATE = 0;
+
+  var GRUENDE = {
+    "vermieter|ordentlich": [
+      { wert: "eigenbedarf", text: "Eigenbedarf (§ 573 Abs. 2 Nr. 2 BGB)" },
+      { wert: "pflicht", text: "Schuldhafte Pflichtverletzung des Mieters (§ 573 Abs. 2 Nr. 1 BGB)" },
+      { wert: "verwertung", text: "Hinderung der wirtschaftlichen Verwertung (§ 573 Abs. 2 Nr. 3 BGB)" },
+      { wert: "keiner", text: "Kein berechtigtes Interesse, zum Beispiel Unzufriedenheit mit der Wohnung" }
+    ],
+    "vermieter|ausserordentlich": [
+      { wert: "verzug", text: "Zahlungsverzug des Mieters" },
+      { wert: "eigenbedarf", text: "Eigenbedarf" },
+      { wert: "keiner", text: "Kein wichtiger Grund" }
+    ],
+    "mieter|ausserordentlich": [
+      { wert: "mangel", text: "Wohnung wird nicht vertragsgemäß gewährt (§ 543 Abs. 2 Satz 1 Nr. 1 BGB)" },
+      { wert: "keiner", text: "Kein wichtiger Grund" }
+    ]
+  };
+
+  var formular = document.getElementById("formular");
+  var grundFeld = document.getElementById("grundFeld");
+  var grundAuswahl = document.getElementById("grund");
+  var rueckstandFeld = document.getElementById("rueckstandFeld");
+  var rueckstandAuswahl = document.getElementById("rueckstand");
+  var dauerFeld = document.getElementById("dauerFeld");
+  var jahreFeld = document.getElementById("jahre");
+  var monateFeld = document.getElementById("monate");
+  var fehler = document.getElementById("fehler");
+  var ergebnis = document.getElementById("ergebnis");
+  var erklaerung = document.getElementById("erklaerung");
+
+  function istGanzeZahl(wert, min, max) {
+    if (wert === "" || wert === null) { return false; }
+    var zahl = Number(wert);
+    return Number.isInteger(zahl) && zahl >= min && zahl <= max;
+  }
+
+  function gewaehlt(name, standard) {
+    var auswahl = formular.querySelector("input[name=" + name + "]:checked");
+    return auswahl ? auswahl.value : standard;
+  }
+
+  function fristFuerMietdauer(gesamt) {
+    if (gesamt <= 60) { return 3; }
+    if (gesamt <= 96) { return 6; }
+    return 9;
+  }
+
+  function gruendeAktualisieren(partei, art) {
+    var schluessel = partei + "|" + art;
+    var liste = GRUENDE[schluessel] || [];
+    var bisher = grundAuswahl.value;
+    grundAuswahl.innerHTML = "";
+    liste.forEach(function (eintrag) {
+      var option = document.createElement("option");
+      option.value = eintrag.wert;
+      option.textContent = eintrag.text;
+      grundAuswahl.appendChild(option);
+    });
+    if (liste.some(function (e) { return e.wert === bisher; })) {
+      grundAuswahl.value = bisher;
+    }
+    grundFeld.hidden = liste.length === 0;
+  }
+
+  function berechne() {
+    var partei = gewaehlt("partei", "vermieter");
+    var art = gewaehlt("art", "ordentlich");
+
+    gruendeAktualisieren(partei, art);
+    var grund = grundAuswahl.value;
+    rueckstandFeld.hidden = !(partei === "vermieter" && art === "ausserordentlich" && grund === "verzug");
+    dauerFeld.hidden = !(partei === "vermieter" && art === "ordentlich");
+
+    if (!dauerFeld.hidden) {
+      var jahreWert = jahreFeld.value.trim();
+      var monateWert = monateFeld.value.trim();
+      if (!istGanzeZahl(jahreWert, 0, 99) || !istGanzeZahl(monateWert, 0, 11)) {
+        fehler.textContent = "Bitte geben Sie Jahre von 0 bis 99 und Monate von 0 bis 11 als ganze Zahlen ein.";
+        ergebnis.textContent = "";
+        erklaerung.textContent = "";
+        return;
+      }
+    }
+    fehler.textContent = "";
+
+    if (partei === "mieter" && art === "ordentlich") {
+      ergebnis.textContent = "Kündigungsfrist des Mieters: 3 Monate, ohne Grund";
+      erklaerung.textContent = "Der Mieter muss die Kündigung spätestens am dritten Werktag eines Monats erklären. Das Mietverhältnis endet dann zum Ablauf des übernächsten Monats (§ 573c Abs. 1 BGB). Die Frist bleibt unabhängig von der Mietdauer gleich.";
+      return;
+    }
+
+    if (partei === "vermieter" && art === "ordentlich") {
+      var jahre = Number(jahreFeld.value.trim());
+      var monate = Number(monateFeld.value.trim());
+      var gesamt = jahre * 12 + monate;
+      var mietdauerText = jahre + (jahre === 1 ? " Jahr" : " Jahre") + " und " + monate + (monate === 1 ? " Monat" : " Monate");
+
+      if (grund === "keiner") {
+        ergebnis.textContent = "Ordentliche Kündigung nicht zulässig";
+        erklaerung.textContent = "Ohne berechtigtes Interesse darf der Vermieter nicht ordentlich kündigen (§ 573 Abs. 1 BGB). Dass ihm die Wohnung nicht mehr gefällt, reicht dafür nicht aus.";
+        return;
+      }
+      var frist = fristFuerMietdauer(gesamt);
+      ergebnis.textContent = "Kündigungsfrist des Vermieters: " + frist + " Monate";
+      erklaerung.textContent = "Mietdauer: " + mietdauerText + ". Die Kündigung muss den Grund im Kündigungsschreiben nennen (§ 573 Abs. 3 BGB). Die Frist ist damit eingehalten, wenn sie mindestens " + frist + " Monate beträgt.";
+      return;
+    }
+
+    if (partei === "vermieter" && grund === "verzug") {
+      if (rueckstandAuswahl.value === "ueber") {
+        ergebnis.textContent = "Fristlose Kündigung zulässig";
+        erklaerung.textContent = "Der Mieter ist in zwei aufeinanderfolgenden Terminen mit einem Betrag im Rückstand, der die Monatsmiete übersteigt (§ 543 Abs. 2 Satz 1 Nr. 3 BGB, § 569 Abs. 3 Nr. 1 BGB).";
+      } else {
+        ergebnis.textContent = "Fristlose Kündigung nicht zulässig";
+        erklaerung.textContent = "Ein Rückstand von genau einer Monatsmiete übersteigt die Monatsmiete nicht. Der Rückstand muss sie übersteigen (§ 569 Abs. 3 Nr. 1 BGB).";
+      }
+      return;
+    }
+
+    if (partei === "vermieter" && grund === "eigenbedarf") {
+      ergebnis.textContent = "Fristlose Kündigung in der Regel nicht zulässig";
+      erklaerung.textContent = "Eigenbedarf rechtfertigt in der Regel nur eine ordentliche Kündigung mit Frist (§ 573 Abs. 2 Nr. 2 BGB). Für eine fristlose Kündigung fehlt dann meist der wichtige Grund (§ 543 Abs. 1 BGB).";
+      return;
+    }
+
+    if (partei === "vermieter") {
+      ergebnis.textContent = "Fristlose Kündigung nicht zulässig";
+      erklaerung.textContent = "Ohne wichtigen Grund ist keine fristlose Kündigung möglich (§ 543 Abs. 1 BGB).";
+      return;
+    }
+
+    if (grund === "mangel") {
+      ergebnis.textContent = "Fristlose Kündigung zulässig";
+      erklaerung.textContent = "Dem Mieter wird der vertragsgemäße Gebrauch der Wohnung nicht rechtzeitig gewährt oder wieder entzogen. Das Gesetz nennt diesen Fall ausdrücklich als wichtigen Grund (§ 543 Abs. 2 Satz 1 Nr. 1 BGB).";
+      return;
+    }
+    ergebnis.textContent = "Fristlose Kündigung nicht zulässig";
+    erklaerung.textContent = "Ohne wichtigen Grund ist keine fristlose Kündigung möglich (§ 543 Abs. 1 BGB).";
+  }
+
+  function neustart() {
+    formular.querySelector("input[name=partei][value=vermieter]").checked = true;
+    formular.querySelector("input[name=art][value=ordentlich]").checked = true;
+    jahreFeld.value = String(STANDARD_JAHRE);
+    monateFeld.value = String(STANDARD_MONATE);
+    rueckstandAuswahl.value = "ueber";
+    grundAuswahl.selectedIndex = 0;
+    berechne();
+    jahreFeld.focus();
+  }
+
+  formular.querySelectorAll("input[name=partei], input[name=art]").forEach(function (radio) {
+    radio.addEventListener("change", function () {
+      grundAuswahl.selectedIndex = 0;
+      berechne();
+    });
+  });
+  grundAuswahl.addEventListener("change", berechne);
+  rueckstandAuswahl.addEventListener("change", berechne);
+  jahreFeld.addEventListener("input", berechne);
+  monateFeld.addEventListener("input", berechne);
+  document.getElementById("neustart").addEventListener("click", neustart);
+
+  berechne();
+})();
+</script>
+</body>
+</html>
