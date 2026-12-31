@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="de">
+<head><meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3. Verbraucherpreisindex</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    color: #1d2733;
+    background: #f4f6f8;
+  }
+  main { max-width: 960px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 1.6rem; margin: 8px 0 4px; }
+  h2 { font-size: 1.15rem; margin: 0 0 8px; }
+  p { margin: 0 0 10px; }
+  .card {
+    background: #ffffff;
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  }
+  .formel {
+    background: #eef4fa;
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-family: Arial, Helvetica, sans-serif;
+  }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; min-width: 560px; }
+  th, td {
+    padding: 8px;
+    text-align: left;
+    vertical-align: middle;
+    border-bottom: 1px solid #dde3ea;
+  }
+  th { font-size: 0.9rem; color: #384557; }
+  .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  input[type="range"] { width: 100%; min-width: 140px; accent-color: #2f6f9f; }
+  .bar {
+    height: 10px;
+    min-width: 80px;
+    background: #dde3ea;
+    border-radius: 5px;
+    overflow: hidden;
+  }
+  .bar span { display: block; height: 100%; background: #2f6f9f; width: 0; }
+  .bar span.neg { background: #b5523b; }
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .kpi { background: #eef4fa; border-radius: 6px; padding: 12px; }
+  .kpi .label { font-size: 0.9rem; color: #384557; }
+  .kpi .wert { display: block; font-size: 1.6rem; font-weight: bold; }
+  button {
+    font: inherit;
+    padding: 10px 16px;
+    border-radius: 6px;
+    border: 1px solid #2f6f9f;
+    background: #2f6f9f;
+    color: #ffffff;
+    cursor: pointer;
+  }
+  button:hover { background: #255a80; }
+  button:focus-visible,
+  input[type="range"]:focus-visible {
+    outline: 3px solid #f0a500;
+    outline-offset: 2px;
+  }
+  ol, ul { padding-left: 22px; margin: 0 0 10px; }
+  li { margin-bottom: 6px; }
+  .hinweis { font-size: 0.9rem; color: #384557; }
+  @media (max-width: 600px) {
+    main { padding: 10px; }
+    h1 { font-size: 1.35rem; }
+    .card { padding: 12px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>3. Verbraucherpreisindex</h1>
+  <p class="hinweis">Messung des Preisniveaus: Wie stark wirken Preisänderungen einzelner Gütergruppen auf den Index?</p>
+
+  <section class="card" aria-labelledby="erklaerung">
+    <h2 id="erklaerung">Der fachliche Zusammenhang</h2>
+    <p>Der Verbraucherpreisindex (VPI) ist ein gewichteter Durchschnitt der Preisänderungen. Der Warenkorb ist in Gütergruppen eingeteilt. Jede Gruppe hat einen Anteil am Warenkorb, das Gewicht. Eine Gruppe trägt zur Veränderung des Index genau so viel bei:</p>
+    <p class="formel">Beitrag in Prozentpunkten = Anteil in % × Preisänderung in % ÷ 100</p>
+    <p>Die Summe aller Beiträge bestimmt den Indexwert. Das Basisjahr hat den Indexwert 100. Die Kaufkraft eines Euros aus dem Basisjahr ist der Kehrwert des Indexwerts.</p>
+    <p class="formel">Indexwert = 100 + Summe aller Beiträge &nbsp;·&nbsp; Kaufkraft in Cent = 10 000 ÷ Indexwert</p>
+  </section>
+
+  <section class="card" aria-labelledby="bedienung">
+    <h2 id="bedienung">Simulation: Preisänderungen einstellen</h2>
+    <p>Stelle für jede Gütergruppe die Preisänderung gegenüber dem Basisjahr ein. Die Schieberegler funktionieren mit Maus, Touch und Tastatur (Pfeiltasten, Bild auf und ab, Pos1 und Ende). Alle Ergebnisse werden sofort aktualisiert.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Gütergruppe</th>
+            <th scope="col" class="num">Anteil</th>
+            <th scope="col">Preisänderung</th>
+            <th scope="col" class="num">Beitrag</th>
+            <th scope="col">Wirkung</th>
+          </tr>
+        </thead>
+        <tbody id="gruppen"></tbody>
+      </table>
+    </div>
+
+    <div class="kpis" aria-live="polite">
+      <div class="kpi">
+        <span class="label">Indexwert (Basisjahr = 100)</span>
+        <span class="wert" id="indexWert">100,0</span>
+      </div>
+      <div class="kpi">
+        <span class="label">Preisänderungsrate gegenüber dem Basisjahr</span>
+        <span class="wert" id="rateWert">0,0 %</span>
+      </div>
+      <div class="kpi">
+        <span class="label">Kaufkraft eines Euros aus dem Basisjahr</span>
+        <span class="wert" id="kaufkraftWert">100,0 Cent</span>
+      </div>
+    </div>
+
+    <p style="margin-top: 14px;">
+      <button type="button" id="neustart">Neustart: alle Preisänderungen auf 0 % setzen</button>
+    </p>
+  </section>
+
+  <section class="card" aria-labelledby="beobachten">
+    <h2 id="beobachten">Aufgaben zum Ausprobieren</h2>
+    <ol>
+      <li>Stelle bei „Wohnen und Energie“ +10 % ein, alle anderen Gruppen bleiben bei 0 %. Notiere den Indexwert.</li>
+      <li>Setze die Änderung zurück und stelle stattdessen bei „Verkehr“ +10 % ein. Vergleiche den Indexwert mit Aufgabe 1 und begründe den Unterschied mit dem Anteil.</li>
+      <li>Stelle bei „Bekleidung“ +10 % ein. Warum verändert sich der Index kaum?</li>
+      <li>Stelle bei mehreren Gruppen Preissenkungen ein. Was passiert mit dem Indexwert und mit der Kaufkraft?</li>
+    </ol>
+    <p class="hinweis">Diese Seite speichert keine Eingaben und keine persönlichen Daten.</p>
+  </section>
+</main>
+
+<script>
+(function () {
+  // Gewichte des Warenkorbs in Prozent (Summe 100)
+  var GRUPPEN = [
+    { id: 'nahrung', name: 'Nahrungsmittel', anteil: 20 },
+    { id: 'wohnen', name: 'Wohnen und Energie', anteil: 25 },
+    { id: 'verkehr', name: 'Verkehr', anteil: 15 },
+    { id: 'bekleidung', name: 'Bekleidung', anteil: 5 },
+    { id: 'freizeit', name: 'Freizeit und Bildung', anteil: 10 },
+    { id: 'sonstiges', name: 'Sonstiges', anteil: 25 }
+  ];
+  var MAX_BEITRAG_BALKEN = 5; // Prozentpunkte, bei denen der Balken voll ist
+
+  var tbody = document.getElementById('gruppen');
+  var eingaben = {};
+
+  function fmt(zahl, stellen) {
+    var text = Math.abs(zahl).toFixed(stellen).replace('.', ',');
+    if (zahl < 0 && Number(Math.abs(zahl).toFixed(stellen)) !== 0) {
+      return '\u2212' + text;
+    }
+    return text;
+  }
+
+  function fmtVorzeichen(zahl, stellen) {
+    var text = fmt(zahl, stellen);
+    if (zahl > 0 && Number(zahl.toFixed(stellen)) !== 0) {
+      return '+' + text;
+    }
+    return text;
+  }
+
+  function baueZeilen() {
+    GRUPPEN.forEach(function (g) {
+      var tr = document.createElement('tr');
+
+      var tdName = document.createElement('td');
+      tdName.textContent = g.name;
+
+      var tdAnteil = document.createElement('td');
+      tdAnteil.className = 'num';
+      tdAnteil.textContent = g.anteil + ' %';
+
+      var tdSchieber = document.createElement('td');
+      var schieber = document.createElement('input');
+      schieber.type = 'range';
+      schieber.min = '-10';
+      schieber.max = '20';
+      schieber.step = '1';
+      schieber.value = '0';
+      schieber.id = 'regler-' + g.id;
+      schieber.setAttribute('aria-label', 'Preisänderung in Prozent: ' + g.name);
+      var anzeige = document.createElement('span');
+      anzeige.id = 'wert-' + g.id;
+      anzeige.className = 'hinweis';
+      anzeige.textContent = '0 %';
+      tdSchieber.appendChild(schieber);
+      tdSchieber.appendChild(anzeige);
+
+      var tdBeitrag = document.createElement('td');
+      tdBeitrag.className = 'num';
+      tdBeitrag.id = 'beitrag-' + g.id;
+      tdBeitrag.textContent = '0,0';
+
+      var tdBalken = document.createElement('td');
+      var bar = document.createElement('div');
+      bar.className = 'bar';
+      bar.setAttribute('aria-hidden', 'true');
+      var fuellung = document.createElement('span');
+      fuellung.id = 'balken-' + g.id;
+      bar.appendChild(fuellung);
+      tdBalken.appendChild(bar);
+
+      tr.appendChild(tdName);
+      tr.appendChild(tdAnteil);
+      tr.appendChild(tdSchieber);
+      tr.appendChild(tdBeitrag);
+      tr.appendChild(tdBalken);
+      tbody.appendChild(tr);
+
+      schieber.addEventListener('input', aktualisiere);
+      schieber.addEventListener('change', aktualisiere);
+    });
+  }
+
+  function aktualisiere() {
+    var summeBeitraege = 0;
+    GRUPPEN.forEach(function (g) {
+      var regler = document.getElementById('regler-' + g.id);
+      var c = Number(regler.value);
+      var beitrag = g.anteil * c / 100;
+      summeBeitraege += beitrag;
+
+      document.getElementById('wert-' + g.id).textContent = fmtVorzeichen(c, 0) + ' %';
+      document.getElementById('beitrag-' + g.id).textContent = fmtVorzeichen(beitrag, 1);
+
+      var balken = document.getElementById('balken-' + g.id);
+      var breite = Math.min(100, Math.abs(beitrag) / MAX_BEITRAG_BALKEN * 100);
+      balken.style.width = breite.toFixed(1) + '%';
+      balken.className = beitrag < 0 ? 'neg' : '';
+    });
+
+    var index = 100 + summeBeitraege;
+    var rate = summeBeitraege;
+    var kaufkraft = 10000 / index;
+
+    document.getElementById('indexWert').textContent = fmt(index, 1);
+    document.getElementById('rateWert').textContent = fmtVorzeichen(rate, 1) + ' %';
+    document.getElementById('kaufkraftWert').textContent = fmt(kaufkraft, 1) + ' Cent';
+  }
+
+  document.getElementById('neustart').addEventListener('click', function () {
+    GRUPPEN.forEach(function (g) {
+      document.getElementById('regler-' + g.id).value = '0';
+    });
+    aktualisiere();
+    document.getElementById('regler-wohnen').focus();
+  });
+
+  baueZeilen();
+  aktualisiere();
+})();
+</script>
+</body>
+</html>
