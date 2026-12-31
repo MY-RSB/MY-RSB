@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="de">
+<head><meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4</title>
+<style>
+  :root {
+    --text: #1d2730;
+    --muted: #55626e;
+    --line: #c9d3dc;
+    --accent: #1f5f8b;
+    --accent-dark: #164766;
+    --bg: #f5f7fa;
+    --card: #ffffff;
+    --good: #2f7d4f;
+    --bad: #a23b2c;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--text);
+    background: var(--bg);
+  }
+  main {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 16px;
+  }
+  h1 {
+    font-size: 1.9rem;
+    margin: 8px 0 4px;
+  }
+  h2 {
+    font-size: 1.2rem;
+    margin: 0 0 8px;
+  }
+  .lead { color: var(--muted); margin: 0 0 16px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: 1fr;
+  }
+  @media (min-width: 760px) {
+    .grid { grid-template-columns: 1fr 1.3fr; }
+  }
+  label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 4px;
+  }
+  .field { margin-bottom: 16px; }
+  .pair {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  input[type="number"] {
+    width: 130px;
+    min-height: 44px;
+    font: inherit;
+    padding: 6px 10px;
+    border: 1px solid #8a98a6;
+    border-radius: 6px;
+  }
+  input[type="range"] {
+    flex: 1 1 200px;
+    min-width: 160px;
+    min-height: 44px;
+  }
+  .hint { color: var(--muted); font-size: 0.9rem; margin: 4px 0 0; }
+  button {
+    min-height: 44px;
+    padding: 8px 18px;
+    font: inherit;
+    font-weight: bold;
+    color: #fff;
+    background: var(--accent);
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  button:hover { background: var(--accent-dark); }
+  button:focus-visible,
+  input:focus-visible {
+    outline: 3px solid #f0b429;
+    outline-offset: 2px;
+  }
+  button.secondary {
+    background: #5a6876;
+  }
+  button.secondary:hover { background: #46535f; }
+  .result {
+    font-size: 1.05rem;
+    margin: 0 0 12px;
+  }
+  .result strong { font-size: 1.2rem; }
+  .verlust { color: var(--bad); }
+  .gewinn { color: var(--good); }
+  .bars {
+    margin: 12px 0 16px;
+  }
+  .bar-row {
+    display: grid;
+    grid-template-columns: 56px 1fr 110px;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 4px;
+    font-size: 0.92rem;
+  }
+  .bar-track {
+    background: #e6ecf1;
+    border-radius: 4px;
+    height: 16px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 4px;
+    transition: none;
+  }
+  .bar-fill.neg { background: var(--bad); }
+  .table-wrap { overflow-x: auto; }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 480px;
+    font-size: 0.95rem;
+  }
+  caption {
+    text-align: left;
+    color: var(--muted);
+    padding-bottom: 6px;
+  }
+  th, td {
+    border-bottom: 1px solid var(--line);
+    padding: 6px 8px;
+    text-align: right;
+  }
+  th:first-child, td:first-child { text-align: left; }
+  th {
+    background: #eef3f7;
+    font-weight: bold;
+  }
+  .explain p { margin: 0 0 10px; }
+  .explain ul { margin: 0 0 10px; padding-left: 20px; }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .status {
+    min-height: 1.4em;
+    color: var(--muted);
+    font-size: 0.92rem;
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  @media (max-width: 480px) {
+    body { font-size: 15px; }
+    .bar-row { grid-template-columns: 48px 1fr 92px; }
+    input[type="number"] { width: 110px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>4</h1>
+  <p class="lead">Kaufkraft-Simulation: Wie Inflation und Deflation den Wert eines festen Geldbetrags verändern.</p>
+
+  <section class="card explain" aria-labelledby="erklaerung">
+    <h2 id="erklaerung">Der fachliche Zusammenhang</h2>
+    <p>Die Kaufkraft eines Geldbetrags hängt vom Preisniveau ab. Steigen die Preise über längere Zeit an (Inflation), kauft dieselbe Summe weniger Güter. Sinken sie anhaltend (Deflation), kauft sie mehr. Der reale Wert zeigt, wie viel der Betrag in heutigen Preisen wert ist.</p>
+    <p>Die Simulation rechnet so: Der Preisfaktor nach <em>n</em> Jahren ist (1 + Rate) hoch <em>n</em>. Der reale Wert ist der Betrag geteilt durch diesen Faktor. Bei 2 Prozent Inflation sinkt der reale Wert jedes Jahr um einen festen Anteil, bei minus 1 Prozent steigt er.</p>
+    <p class="hint">Die Rechnung ist vereinfacht: Der Betrag bleibt nominal unverzinst, und die Rate bleibt über alle Jahre gleich.</p>
+  </section>
+
+  <div class="grid">
+    <section class="card" aria-labelledby="eingaben">
+      <h2 id="eingaben">Eingaben</h2>
+
+      <div class="field">
+        <label for="betrag">Ausgangsbetrag in Euro</label>
+        <div class="pair">
+          <input type="number" id="betrag" min="1" max="1000000" step="100" value="10000" inputmode="decimal">
+        </div>
+        <p class="hint">Zulässig: 1 bis 1.000.000 Euro.</p>
+      </div>
+
+      <div class="field">
+        <label for="rate">Veränderung des Preisniveaus pro Jahr in Prozent</label>
+        <div class="pair">
+          <input type="range" id="rateRegler" min="-5" max="10" step="0.1" value="2" aria-describedby="rateHinweis">
+          <input type="number" id="rate" min="-5" max="10" step="0.1" value="2" aria-label="Rate in Prozent als Zahl" inputmode="decimal">
+          <span>%</span>
+        </div>
+        <p class="hint" id="rateHinweis">Positive Werte sind Inflation, negative Werte sind Deflation. Zulässig: minus 5 bis 10 Prozent.</p>
+      </div>
+
+      <div class="field">
+        <label for="jahre">Zeitraum in Jahren</label>
+        <div class="pair">
+          <input type="range" id="jahreRegler" min="1" max="20" step="1" value="10" aria-label="Zeitraum als Regler">
+          <input type="number" id="jahre" min="1" max="20" step="1" value="10" aria-label="Zeitraum in Jahren als Zahl" inputmode="numeric">
+        </div>
+        <p class="hint">Zulässig: 1 bis 20 Jahre.</p>
+      </div>
+
+      <div class="actions">
+        <button type="button" id="neustart" class="secondary">Neustart mit den Standardwerten</button>
+      </div>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="card" aria-labelledby="ergebnis">
+      <h2 id="ergebnis">Ergebnis</h2>
+      <p class="result" id="zusammenfassung"></p>
+      <p class="result" id="schwelle"></p>
+
+      <div class="bars" id="balken" aria-hidden="true"></div>
+
+      <div class="table-wrap">
+        <table>
+          <caption>Entwicklung des realen Werts Jahr für Jahr</caption>
+          <thead>
+            <tr>
+              <th scope="col">Jahr</th>
+              <th scope="col">Preisniveau (Start = 100)</th>
+              <th scope="col">Realer Wert in Euro</th>
+              <th scope="col">Veränderung zum Start</th>
+            </tr>
+          </thead>
+          <tbody id="tabelle"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <section class="card explain" aria-labelledby="hinweise">
+    <h2 id="hinweise">So lesen Sie die Ergebnisse</h2>
+    <ul>
+      <li>Ändern Sie eine Eingabe, dann aktualisieren sich Ergebnis, Balken und Tabelle sofort.</li>
+      <li>Bei einer Rate über null verliert der Betrag Jahr für Jahr an Kaufkraft. Bei einer Rate unter null gewinnt er.</li>
+      <li>Die Schwelle zeigt das erste Jahr, in dem der reale Wert unter 90 Prozent des Ausgangsbetrags fällt.</li>
+    </ul>
+    <p>Die Bedienung funktioniert mit der Tastatur: Mit der Tabulatortaste wechseln Sie zwischen den Feldern, mit den Pfeiltasten verändern Sie die Regler. Auf Smartphone, Tablet und Computer ist die Seite gleichermaßen nutzbar. Es werden keine Daten gespeichert.</p>
+  </section>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  var STANDARD = { betrag: 10000, rate: 2, jahre: 10 };
+
+  var betragEl = document.getElementById('betrag');
+  var rateEl = document.getElementById('rate');
+  var rateReglerEl = document.getElementById('rateRegler');
+  var jahreEl = document.getElementById('jahre');
+  var jahreReglerEl = document.getElementById('jahreRegler');
+  var neustartEl = document.getElementById('neustart');
+  var statusEl = document.getElementById('status');
+  var zusammenfassungEl = document.getElementById('zusammenfassung');
+  var schwelleEl = document.getElementById('schwelle');
+  var balkenEl = document.getElementById('balken');
+  var tabelleEl = document.getElementById('tabelle');
+
+  function zahl(wert, min, max, vorgabe) {
+    var n = parseFloat(String(wert).replace(',', '.'));
+    if (!isFinite(n)) { return { wert: vorgabe, korrigiert: true }; }
+    var geklemmt = Math.min(max, Math.max(min, n));
+    return { wert: geklemmt, korrigiert: geklemmt !== n };
+  }
+
+  function formatieren(x, stellen) {
+    var rundung = Math.pow(10, -stellen) / 2;
+    var negativ = x < 0 && Math.abs(x) >= rundung;
+    var s = Math.abs(x).toFixed(stellen);
+    var teile = s.split('.');
+    var ganz = teile[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    var ergebnis = ganz + (stellen > 0 ? ',' + teile[1] : '');
+    return (negativ ? '−' : '') + ergebnis;
+  }
+
+  function prozent(x, stellen) {
+    var rundung = Math.pow(10, -stellen) / 2;
+    var negativ = x < 0 && Math.abs(x) >= rundung;
+    return (negativ ? '−' : (x > 0 && x >= rundung ? '+' : '')) + formatieren(Math.abs(x), stellen) + ' %';
+  }
+
+  function eingaben() {
+    var b = zahl(betragEl.value, 1, 1000000, STANDARD.betrag);
+    var r = zahl(rateEl.value, -5, 10, STANDARD.rate);
+    var j = zahl(jahreEl.value, 1, 20, STANDARD.jahre);
+    var jahre = Math.round(j.wert);
+    var korrigiert = b.korrigiert || r.korrigiert || j.korrigiert;
+    return { betrag: b.wert, rate: r.wert, jahre: jahre, korrigiert: korrigiert };
+  }
+
+  function berechne(betrag, rate, jahre) {
+    var faktor = 1 + rate / 100;
+    var zeilen = [];
+    var schwelleJahr = null;
+    for (var n = 0; n <= jahre; n++) {
+      var preisniveau = Math.pow(faktor, n) * 100;
+      var realerWert = betrag / (preisniveau / 100);
+      var veraenderung = (realerWert - betrag) / betrag * 100;
+      zeilen.push({ jahr: n, preisniveau: preisniveau, realerWert: realerWert, veraenderung: veraenderung });
+      if (n > 0 && schwelleJahr === null && realerWert < betrag * 0.9) {
+        schwelleJahr = n;
+      }
+    }
+    return { zeilen: zeilen, schwelleJahr: schwelleJahr };
+  }
+
+  function zeichneBalken(zeilen, betrag) {
+    var html = '';
+    for (var i = 0; i < zeilen.length; i++) {
+      var z = zeilen[i];
+      var anteil = Math.max(0, Math.min(150, z.realerWert / betrag * 100));
+      var breite = Math.min(100, anteil / 1.5);
+      var klasse = z.realerWert < betrag ? 'bar-fill neg' : 'bar-fill';
+      html += '<div class="bar-row">' +
+        '<span>Jahr ' + z.jahr + '</span>' +
+        '<div class="bar-track"><div class="' + klasse + '" style="width:' + breite.toFixed(2) + '%"></div></div>' +
+        '<span>' + formatieren(z.realerWert, 0) + ' €</span>' +
+        '</div>';
+    }
+    return html;
+  }
+
+  function zeichneTabelle(zeilen, betrag) {
+    var html = '';
+    for (var i = 0; i < zeilen.length; i++) {
+      var z = zeilen[i];
+      html += '<tr>' +
+        '<td>' + z.jahr + '</td>' +
+        '<td>' + formatieren(z.preisniveau, 2) + '</td>' +
+        '<td>' + formatieren(z.realerWert, 2) + ' €</td>' +
+        '<td>' + prozent(z.veraenderung, 2) + '</td>' +
+        '</tr>';
+    }
+    return html;
+  }
+
+  function aktualisieren() {
+    var e = eingaben();
+    var erg = berechne(e.betrag, e.rate, e.jahre);
+    var letzte = erg.zeilen[erg.zeilen.length - 1];
+    var verlust = letzte.realerWert < e.betrag;
+
+    rateReglerEl.value = String(e.rate);
+    jahreReglerEl.value = String(e.jahre);
+
+    var art;
+    if (e.rate > 0) { art = 'Inflation'; }
+    else if (e.rate < 0) { art = 'Deflation'; }
+    else { art = 'keine Preisveränderung'; }
+
+    zusammenfassungEl.innerHTML =
+      'Bei ' + art + ' von ' + formatieren(e.rate, 1) + ' % pro Jahr hat der Betrag von ' +
+      formatieren(e.betrag, 0) + ' € nach ' + e.jahre + ' Jahren eine Kaufkraft von <strong class="' +
+      (verlust ? 'verlust' : 'gewinn') + '">' + formatieren(letzte.realerWert, 2) + ' €</strong>.' +
+      ' Die Kaufkraft verändert sich damit um ' + prozent(letzte.veraenderung, 2) + ' gegenüber dem Start.';
+
+    if (erg.schwelleJahr !== null) {
+      schwelleEl.textContent = 'Erstmals unter 90 Prozent des Ausgangsbetrags (unter ' +
+        formatieren(e.betrag * 0.9, 0) + ' €): im Jahr ' + erg.schwelleJahr + '.';
+    } else if (e.rate < 0) {
+      schwelleEl.textContent = 'Der reale Wert fällt bei dieser Rate nicht unter 90 Prozent des Ausgangsbetrags.';
+    } else {
+      schwelleEl.textContent = 'Im gewählten Zeitraum fällt der reale Wert nicht unter 90 Prozent des Ausgangsbetrags.';
+    }
+
+    balkenEl.innerHTML = zeichneBalken(erg.zeilen, e.betrag);
+    tabelleEl.innerHTML = zeichneTabelle(erg.zeilen, e.betrag);
+
+    statusEl.textContent = e.korrigiert
+      ? 'Eine Eingabe lag außerhalb des zulässigen Bereichs und wurde angepasst.'
+      : '';
+  }
+
+  function regelAusRegler(quelle) {
+    if (quelle === 'rateRegler') { rateEl.value = rateReglerEl.value; }
+    if (quelle === 'jahreRegler') { jahreEl.value = jahreReglerEl.value; }
+    aktualisieren();
+  }
+
+  betragEl.addEventListener('input', aktualisieren);
+  rateEl.addEventListener('input', function () {
+    if (rateEl.value !== '' && isFinite(parseFloat(rateEl.value))) {
+      rateReglerEl.value = String(Math.min(10, Math.max(-5, parseFloat(rateEl.value))));
+    }
+    aktualisieren();
+  });
+  rateReglerEl.addEventListener('input', function () { regelAusRegler('rateRegler'); });
+  jahreEl.addEventListener('input', aktualisieren);
+  jahreReglerEl.addEventListener('input', function () { regelAusRegler('jahreRegler'); });
+
+  neustartEl.addEventListener('click', function () {
+    betragEl.value = String(STANDARD.betrag);
+    rateEl.value = String(STANDARD.rate);
+    rateReglerEl.value = String(STANDARD.rate);
+    jahreEl.value = String(STANDARD.jahre);
+    jahreReglerEl.value = String(STANDARD.jahre);
+    aktualisieren();
+    statusEl.textContent = 'Die Standardwerte sind wieder eingestellt.';
+    betragEl.focus();
+  });
+
+  aktualisieren();
+})();
+</script>
+</body>
+</html>
